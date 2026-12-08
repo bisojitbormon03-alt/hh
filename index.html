@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#16293F" />
+  <title>TileUp – Login</title>
+
+  <style>
+    :root {
+      --theme: #213C5E;
+      --theme-deep: #16293F;
+      --theme-deeper: #0F1E30;
+      --theme-soft: #2C4E76;
+      --theme-softer: #35597F;
+      --text-primary: #F4F7FB;
+      --text-secondary: #B6C6D9;
+      --text-muted: #7E93A9;
+      --text-placeholder: #6D8399;
+      --border-input: var(--theme-softer);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--theme-deeper);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      transition: background 0.2s ease;
+    }
+
+    /* LOADING */
+
+    .loading-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+    }
+
+    .loading-spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid rgba(100, 210, 250, 0.15);
+      border-top-color: #64D2FA;
+      border-right-color: #64D2FA;
+      animation: tileup-spin 0.85s linear infinite;
+      will-change: transform;
+      box-shadow: 0 0 12px rgba(100, 210, 250, 0.18);
+    }
+
+    @keyframes tileup-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-container.auth-loading .loading-spinner {
+      animation: tileup-spin 0.85s linear infinite,
+        tileup-glow 1.6s ease-in-out infinite;
+    }
+
+    @keyframes tileup-glow {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(100, 210, 250, 0.18);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(100, 210, 250, 0.38);
+      }
+    }
+
+    /* APP CONTAINER */
+
+    .app-container {
+      width: 100%;
+      max-width: 400px;
+      min-height: 100vh;
+      background: var(--theme-deep);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 24px;
+      position: relative;
+      transition: transform 0.5s ease-in-out;
+      border-radius: 0;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .app-container.visible {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .app-container.slide-out {
+      transform: translateX(-100%);
+      pointer-events: none;
+    }
+
+    /* TOP SECTION */
+
+    .top-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .app-icon img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .app-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .welcome-text {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .subtitle-text {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      max-width: 260px;
+      font-weight: 400;
+    }
+
+    /* INPUTS */
+
+    .gmail-wrapper,
+    .password-wrapper,
+    .name-wrapper {
+      width: 100%;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .input-field {
+      width: 100%;
+      height: 56px;
+      padding: 0 16px;
+      border: 1px solid var(--border-input);
+      border-radius: 14px;
+      font-size: 16px;
+      color: #F4F7FB;
+      -webkit-text-fill-color: #F4F7FB;
+      background: #213C5E;
+      background-color: #213C5E;
+      color-scheme: dark;
+      caret-color: #64D2FA;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--theme-softer);
+      box-shadow: 0 0 0 3px rgba(53, 89, 127, 0.35);
+      background-color: #213C5E;
+    }
+
+    .input-field::placeholder {
+      color: #6D8399;
+      -webkit-text-fill-color: #6D8399;
+      opacity: 1;
+    }
+
+    .input-field:-webkit-autofill,
+    .input-field:-webkit-autofill:hover,
+    .input-field:-webkit-autofill:focus,
+    .input-field:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #213C5E inset !important;
+      box-shadow: 0 0 0 1000px #213C5E inset !important;
+      -webkit-text-fill-color: #F4F7FB !important;
+      color: #F4F7FB !important;
+      caret-color: #64D2FA !important;
+      background-color: #213C5E !important;
+      border-color: var(--theme-softer);
+    }
+
+    .input-field:-webkit-autofill:focus {
+      border-color: var(--theme-softer);
+      box-shadow:
+        0 0 0 1000px #213C5E inset,
+        0 0 0 3px rgba(53, 89, 127, 0.35) !important;
+    }
+
+    /* INPUT ICONS */
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 2;
+      transition: color 0.2s ease;
+    }
+
+    .input-icon img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .gmail-wrapper .input-field,
+    .password-wrapper .input-field,
+    .name-wrapper .input-field {
+      padding-left: 48px;
+    }
+
+    .password-input {
+      padding-right: 52px;
+    }
+
+    .gmail-wrapper:focus-within .input-icon,
+    .password-wrapper:focus-within .input-icon,
+    .name-wrapper:focus-within .input-icon {
+      color: var(--text-primary);
+    }
+
+    /* PASSWORD TOGGLE */
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      color: var(--text-muted);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, background-color 0.2s;
+      z-index: 3;
+    }
+
+    .password-toggle:hover {
+      color: var(--text-primary);
+      background: var(--theme-soft);
+    }
+
+    .password-toggle svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* NAME VALIDATION */
+
+    .name-error {
+      width: 100%;
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: -9px;
+      margin-bottom: 14px;
+      padding-left: 4px;
+    }
+
+    /* AUTH ERROR */
+
+    .auth-error {
+      width: 100%;
+      color: var(--danger);
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.5;
+      margin: 0 0 14px;
+      padding: 0 4px;
+    }
+
+    /* LOGIN BUTTON */
+
+    .btn-login {
+      width: 100%;
+      height: 56px;
+      background: #64D2FA;
+      border: 1px solid #8ADFFF;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #0756B8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 2px 8px rgba(100, 210, 250, 0.22);
+      transition: background 0.25s, color 0.25s,
+        border-color 0.25s, transform 0.2s,
+        box-shadow 0.25s, opacity 0.25s;
+      margin-bottom: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login:hover:not(:disabled) {
+      background: #8ADFFF;
+      border-color: #B5EDFF;
+      color: #064B9F;
+      box-shadow: 0 4px 16px rgba(100, 210, 250, 0.32);
+    }
+
+    .btn-login:active:not(:disabled) {
+      transform: scale(0.97);
+      background: #4FC5EF;
+    }
+
+    .btn-login:disabled {
+      background: #A9D7E8;
+      color: #5F7890;
+      border-color: #B9E2EF;
+      box-shadow: none;
+      opacity: 0.58;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-login .email-button-icon {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .btn-login span {
+      line-height: 1.2;
+    }
+
+    /* EMAIL SWITCH */
+
+    .email-switch-line {
+      width: 100%;
+      margin-top: 13px;
+      margin-bottom: 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .email-switch-link {
+      display: inline;
+      padding: 0;
+      margin-left: 3px;
+      border: 0;
+      background: transparent;
+      color: #64D2FA;
+      font-size: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .email-switch-link:hover:not(:disabled) {
+      color: #8ADFFF;
+      text-decoration: underline;
+    }
+
+    .email-switch-link:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* DIVIDER */
+
+    .auth-divider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      display: block;
+      flex: 1;
+      min-width: 0;
+      height: 1px;
+      background: var(--theme-softer);
+    }
+
+    .auth-divider span {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    /* EMAIL ENTRY */
+
+    .btn-email-entry {
+      width: 100%;
+      height: 56px;
+      background: transparent;
+      border: 1px solid var(--theme-softer);
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.2s, border-color 0.2s,
+        transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      margin-bottom: 16px;
+      position: relative;
+      box-shadow: none;
+    }
+
+    .btn-email-entry:hover:not(:disabled) {
+      background: transparent;
+      border-color: var(--theme-softer);
+      box-shadow: none;
+    }
+
+    .btn-email-entry:active:not(:disabled) {
+      transform: scale(0.97);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .btn-email-entry:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .email-entry-icon {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* INTERNET STATUS */
+
+    .internet-status-message {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--danger);
+      text-align: center;
+      line-height: 1.4;
+      margin-top: -4px;
+      margin-bottom: 16px;
+      padding: 0 4px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .internet-status-message.visible {
+      display: flex;
+      opacity: 1;
+    }
+
+    .internet-status-icon {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .internet-status-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* BOTTOM */
+
+    .bottom-info {
+      margin-top: auto;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      padding-top: 20px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (min-width: 401px) {
+      .app-container {
+        border-radius: 28px;
+        margin: 24px;
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .app-container {
+        padding: 28px 18px;
+      }
+
+      .app-title { font-size: 24px; }
+      .welcome-text { font-size: 18px; }
+      .subtitle-text { font-size: 14px; }
+
+      .btn-login,
+      .input-field,
+      .btn-email-entry {
+        height: 50px;
+        font-size: 15px;
+      }
+
+      .btn-login .email-button-icon {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
+      }
+
+      .password-toggle {
+        width: 36px;
+        height: 36px;
+      }
+
+      .password-toggle svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .password-input { padding-right: 48px; }
+
+      .email-entry-icon {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
+      }
+
+      .input-icon {
+        width: 19px;
+        height: 19px;
+        left: 14px;
+      }
+
+      .gmail-wrapper .input-field,
+      .password-wrapper .input-field,
+      .name-wrapper .input-field {
+        padding-left: 44px;
+      }
+
+      .auth-divider {
+        gap: 10px;
+        margin: 14px 0;
+        font-size: 13px;
+      }
+
+      .internet-status-message { font-size: 12px; }
+
+      .loading-spinner {
+        width: 42px;
+        height: 42px;
+        border-width: 3px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOADING -->
+
+  <div class="loading-container" id="loadingContainer">
+    <div
+      class="loading-spinner"
+      aria-label="Loading"
+      role="status"
+    ></div>
+  </div>
+
+  <!-- APP -->
+
+  <div class="app-container" id="appContainer">
+
+    <div class="top-section">
+
+      <div class="app-icon">
+        <img src="picture/app_icon.png" alt="TileUp" />
+      </div>
+
+      <h1 class="app-title">TileUp</h1>
+      <h2 class="welcome-text">Welcome</h2>
+
+      <p class="subtitle-text">
+        Choose how you want to continue
+      </p>
+
+    </div>
+
+    <!-- NAME -->
+
+    <div class="name-wrapper" id="nameWrapper" hidden>
+
+      <span class="input-icon" aria-hidden="true">
+        <img
+          src="picture_resource/icon/profile.png"
+          alt=""
+          aria-hidden="true"
+        />
+      </span>
+
+      <input
+        type="text"
+        id="nameInput"
+        class="input-field"
+        placeholder="Enter your Name"
+        autocomplete="name"
+        maxlength="20"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+
+    </div>
+
+    <p class="name-error" id="nameError" hidden></p>
+
+    <!-- EMAIL -->
+
+    <div class="gmail-wrapper" id="gmailWrapper" hidden>
+
+      <span class="input-icon email-icon" aria-hidden="true">
+        <img
+          src="picture_resource/icon/email_2.png"
+          alt=""
+          aria-hidden="true"
+        />
+      </span>
+
+      <input
+        type="email"
+        id="gmailInput"
+        class="input-field"
+        placeholder="Enter your Email"
+        autocomplete="email"
+        maxlength="254"
+      />
+
+    </div>
+
+    <!-- PASSWORD -->
+
+    <div class="password-wrapper" id="passwordWrapper" hidden>
+
+      <span class="input-icon lock-icon" aria-hidden="true">
+        <img
+          src="picture_resource/icon/lock.png"
+          alt=""
+          aria-hidden="true"
+        />
+      </span>
+
+      <input
+        type="password"
+        id="passwordInput"
+        class="input-field password-input"
+        placeholder="Enter your Password"
+        autocomplete="current-password"
+        maxlength="20"
+      />
+
+      <button
+        type="button"
+        class="password-toggle"
+        aria-label="Show password"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </button>
+
+    </div>
+
+    <!-- EMAIL LOGIN / SIGN UP BUTTON -->
+
+    <button
+      class="btn-login"
+      id="loginBtn"
+      type="button"
+      hidden
+      disabled
+    >
+
+      <img
+        class="email-button-icon"
+        src="picture_resource/icon/email_1.png"
+        alt=""
+        aria-hidden="true"
+      />
+
+      <span id="loginBtnText">Login with Email</span>
+
+    </button>
+
+    <!-- EMAIL SWITCH -->
+
+    <p class="email-switch-line" id="emailSwitchLine" hidden>
+
+      <span id="emailSwitchText">Don't have an account?</span>
+
+      <button
+        type="button"
+        class="email-switch-link"
+        id="emailSwitchBtn"
+      >Sign Up</button>
+
+    </p>
+
+    <!-- DIVIDER -->
+
+    <div
+      class="auth-divider"
+      id="authDivider"
+      role="separator"
+      aria-label="Or"
+    >
+      <span>OR</span>
+    </div>
+
+    <!-- EMAIL ENTRY -->
+
+    <button
+      class="btn-email-entry"
+      id="emailEntryBtn"
+      type="button"
+    >
+
+      <img
+        class="email-entry-icon"
+        src="picture_resource/icon/email_1.png"
+        alt=""
+        aria-hidden="true"
+      />
+
+      <span>Continue with Email</span>
+
+    </button>
+
+    <!-- ERROR MESSAGE -->
+
+    <p
+      class="auth-error"
+      id="authError"
+      role="alert"
+      aria-live="assertive"
+      hidden
+    ></p>
+
+    <!-- INTERNET STATUS -->
+
+    <div
+      class="internet-status-message"
+      id="internetStatusMessage"
+      role="status"
+      aria-live="polite"
+    >
+
+      <span class="internet-status-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </span>
+
+      <span>
+        No internet connection. Please check your internet connection and try again.
+      </span>
+
+    </div>
+
+    <!-- BOTTOM -->
+
+    <div class="bottom-info">
+      Secure authentication for your TileUp account<br />
+      Your account information is protected
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
+
+  <script type="module">
+
+    // =====================================================
+    // SHARED FIREBASE MODULE IMPORTS
+    // =====================================================
+
+    import { auth } from "./firebase.js";
+
+    import {
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+    // =====================================================
+    // CONFIGURATION
+    // =====================================================
+
+    const HOME_PAGE = "home.html";
+
+    // =====================================================
+    // DOM ELEMENTS
+    // =====================================================
+
+    const loadingContainer =
+      document.getElementById("loadingContainer");
+
+    const appContainer =
+      document.getElementById("appContainer");
+
+    const nameWrapper =
+      document.getElementById("nameWrapper");
+
+    const nameInput =
+      document.getElementById("nameInput");
+
+    const nameError =
+      document.getElementById("nameError");
+
+    const gmailWrapper =
+      document.getElementById("gmailWrapper");
+
+    const passwordWrapper =
+      document.getElementById("passwordWrapper");
+
+    const gmailInput =
+      document.getElementById("gmailInput");
+
+    const passwordInput =
+      document.getElementById("passwordInput");
+
+    const loginBtn =
+      document.getElementById("loginBtn");
+
+    const loginBtnText =
+      document.getElementById("loginBtnText");
+
+    const emailSwitchLine =
+      document.getElementById("emailSwitchLine");
+
+    const emailSwitchText =
+      document.getElementById("emailSwitchText");
+
+    const emailSwitchBtn =
+      document.getElementById("emailSwitchBtn");
+
+    const emailEntryBtn =
+      document.getElementById("emailEntryBtn");
+
+    const authDivider =
+      document.getElementById("authDivider");
+
+    const toggleBtn =
+      document.querySelector(".password-toggle");
+
+    const toggleIcon =
+      toggleBtn.querySelector("svg");
+
+    const internetStatusMessage =
+      document.getElementById("internetStatusMessage");
+
+    const authError =
+      document.getElementById("authError");
+
+    // =====================================================
+    // AUTHENTICATION STATE
+    // =====================================================
+
+    let authActionInProgress = false;
+
+    let emailMode = false;
+
+    let emailSignupMode = false;
+
+    let homeRedirectStarted = false;
+
+    let initialAuthStateResolved = false;
+
+    // =====================================================
+    // ERROR MANAGEMENT
+    // =====================================================
+
+    function showError(message) {
+
+      authError.textContent = message;
+
+      authError.hidden = false;
+    }
+
+    function hideError() {
+
+      authError.textContent = "";
+
+      authError.hidden = true;
+    }
+
+    // =====================================================
+    // EMAIL MODE MANAGEMENT
+    // =====================================================
+
+    function showEmailMode() {
+
+      if (authActionInProgress) return;
+
+      hideError();
+
+      emailMode = true;
+
+      emailSignupMode = false;
+
+      emailEntryBtn.hidden = true;
+
+      authDivider.hidden = true;
+
+      gmailWrapper.hidden = false;
+
+      passwordWrapper.hidden = false;
+
+      loginBtn.hidden = false;
+
+      emailSwitchLine.hidden = false;
+
+      updateEmailMode();
+
+      gmailInput.focus();
+    }
+
+    function showInitialMode() {
+
+      emailMode = false;
+
+      emailSignupMode = false;
+
+      nameWrapper.hidden = true;
+
+      nameError.hidden = true;
+
+      gmailWrapper.hidden = true;
+
+      passwordWrapper.hidden = true;
+
+      loginBtn.hidden = true;
+
+      emailSwitchLine.hidden = true;
+
+      emailEntryBtn.hidden = false;
+
+      authDivider.hidden = false;
+
+      updateLoginButtonState();
+    }
+
+    function updateEmailMode() {
+
+      if (authActionInProgress) return;
+
+      const isSignup = emailSignupMode;
+
+      nameWrapper.hidden = !isSignup;
+
+      if (!isSignup) {
+        nameError.hidden = true;
+      }
+
+      emailSwitchText.textContent = isSignup
+        ? "Already have an account?"
+        : "Don't have an account?";
+
+      emailSwitchBtn.textContent = isSignup
+        ? "Login"
+        : "Sign Up";
+
+      loginBtnText.textContent = isSignup
+        ? "Create Account"
+        : "Login with Email";
+
+      passwordInput.autocomplete = isSignup
+        ? "new-password"
+        : "current-password";
+
+      updateLoginButtonState();
+    }
+
+    emailSwitchBtn.addEventListener("click", () => {
+
+      if (authActionInProgress || !emailMode) {
+        return;
+      }
+
+      hideError();
+
+      emailSignupMode = !emailSignupMode;
+
+      updateEmailMode();
+
+      if (emailSignupMode) {
+        nameInput.focus();
+      }
+    });
+
+    // =====================================================
+    // PASSWORD TOGGLE
+    // =====================================================
+
+    let passwordVisible = false;
+
+    const eyeClosed = `
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+      <line x1="1" y1="1" x2="23" y2="23"/>
+    `;
+
+    const eyeOpen = `
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    `;
+
+    function updateToggle(visible) {
+
+      toggleIcon.innerHTML = visible
+        ? eyeOpen
+        : eyeClosed;
+
+      toggleBtn.setAttribute(
+        "aria-label",
+        visible ? "Hide password" : "Show password"
+      );
+    }
+
+    toggleBtn.addEventListener("click", () => {
+
+      passwordVisible = !passwordVisible;
+
+      passwordInput.type =
+        passwordVisible ? "text" : "password";
+
+      updateToggle(passwordVisible);
+    });
+
+    // =====================================================
+    // INTERNET STATUS
+    // =====================================================
+
+    function updateInternetStatus() {
+
+      if (navigator.onLine) {
+
+        internetStatusMessage.classList.remove("visible");
+
+      } else {
+
+        internetStatusMessage.classList.add("visible");
+
+      }
+    }
+
+    window.addEventListener("online", updateInternetStatus);
+
+    window.addEventListener("offline", updateInternetStatus);
+
+    // =====================================================
+    // VALIDATION
+    // =====================================================
+
+    function isValidEmail(email) {
+
+      if (!email || typeof email !== "string") {
+        return false;
+      }
+
+      if (email !== email.trim()) {
+        return false;
+      }
+
+      if (email.length > 254) {
+        return false;
+      }
+
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function isValidPassword(password) {
+
+      if (!password || typeof password !== "string") {
+        return false;
+      }
+
+      return (
+        password.length >= 6 &&
+        password.length <= 20 &&
+        !password.includes(" ") &&
+        /^[!-~]+$/.test(password)
+      );
+    }
+
+    function isValidName(name) {
+
+      if (!name || typeof name !== "string") {
+        return false;
+      }
+
+      if (name.length > 20) {
+        return false;
+      }
+
+      if (name !== name.trim()) {
+        return false;
+      }
+
+      if (!/^[A-Za-z0-9 ]+$/.test(name)) {
+        return false;
+      }
+
+      if (!/[A-Za-z]/.test(name)) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function validateName(showValidationError = false) {
+
+      const name = nameInput.value;
+
+      let message = "";
+
+      if (!name) {
+
+        message = "Please enter your name.";
+
+      } else if (name.length > 20) {
+
+        message = "Name cannot exceed 20 characters.";
+
+      } else if (name !== name.trim()) {
+
+        message = "Spaces are not allowed at the beginning or end.";
+
+      } else if (!/^[A-Za-z0-9 ]+$/.test(name)) {
+
+        message = "Only English letters, numbers and spaces are allowed.";
+
+      } else if (!/[A-Za-z]/.test(name)) {
+
+        message = "At least one English letter is required.";
+
+      }
+
+      if (showValidationError && message) {
+
+        nameError.textContent = message;
+
+        nameError.hidden = false;
+
+      } else {
+
+        nameError.hidden = true;
+
+      }
+
+      return isValidName(name);
+    }
+
+    // =====================================================
+    // LOADING MANAGEMENT
+    // =====================================================
+
+    function showAuthLoading() {
+
+      hideError();
+
+      appContainer.classList.remove("visible");
+
+      appContainer.classList.add("slide-out");
+
+      loadingContainer.style.display = "flex";
+
+      loadingContainer.classList.add("auth-loading");
+    }
+
+    function showLoginScreen() {
+
+      loadingContainer.classList.remove("auth-loading");
+
+      loadingContainer.style.display = "none";
+
+      appContainer.classList.remove("slide-out");
+
+      appContainer.classList.add("visible");
+
+      authActionInProgress = false;
+
+      nameInput.disabled = false;
+
+      gmailInput.disabled = false;
+
+      passwordInput.disabled = false;
+
+      loginBtn.disabled = false;
+
+      emailEntryBtn.disabled = false;
+
+      emailSwitchBtn.disabled = false;
+
+      showInitialMode();
+
+      updateToggle(false);
+
+      updateInternetStatus();
+
+      document.documentElement.style.background = "#0F1E30";
+
+      document.body.style.background = "#0F1E30";
+
+      updateLoginButtonState();
+    }
+
+    function redirectToHome() {
+
+      if (homeRedirectStarted) {
+        return;
+      }
+
+      homeRedirectStarted = true;
+
+      window.location.replace(HOME_PAGE);
+    }
+
+    // =====================================================
+    // AUTH ACTION LOCK
+    // =====================================================
+
+    function beginAuthAction() {
+
+      if (
+        authActionInProgress ||
+        homeRedirectStarted
+      ) {
+        return false;
+      }
+
+      authActionInProgress = true;
+
+      loginBtn.disabled = true;
+
+      emailEntryBtn.disabled = true;
+
+      emailSwitchBtn.disabled = true;
+
+      nameInput.disabled = true;
+
+      gmailInput.disabled = true;
+
+      passwordInput.disabled = true;
+
+      return true;
+    }
+
+    // =====================================================
+    // FIREBASE ERROR HANDLING
+    // =====================================================
+
+    function getFriendlyErrorMessage(error) {
+
+      const code = error?.code || "";
+
+      if (!navigator.onLine) {
+
+        return "No internet connection. Please try again.";
+      }
+
+      if (code === "auth/invalid-credential") {
+
+        return "Invalid email or password.";
+      }
+
+      if (code === "auth/user-not-found") {
+
+        return "No account found with this email.";
+      }
+
+      if (code === "auth/wrong-password") {
+
+        return "Incorrect password.";
+      }
+
+      if (code === "auth/invalid-email") {
+
+        return "Please enter a valid email address.";
+      }
+
+      if (code === "auth/email-already-in-use") {
+
+        return "This email is already registered. Please login instead.";
+      }
+
+      if (code === "auth/weak-password") {
+
+        return "Your password is too weak. Please use at least 6 characters.";
+      }
+
+      if (code === "auth/network-request-failed") {
+
+        return "Network error. Please check your internet connection.";
+      }
+
+      if (code === "auth/too-many-requests") {
+
+        return "Too many attempts. Please try again later.";
+      }
+
+      if (code === "auth/user-disabled") {
+
+        return "This account has been disabled.";
+      }
+
+      if (code === "auth/operation-not-allowed") {
+
+        return "Email and password authentication is not enabled in Firebase.";
+      }
+
+      if (code === "auth/invalid-api-key") {
+
+        return "Firebase configuration is invalid.";
+      }
+
+      if (code === "auth/timeout") {
+
+        return "The request timed out. Please try again.";
+      }
+
+      return "Something went wrong. Please try again.";
+    }
+
+    // =====================================================
+    // AUTHENTICATION FAILURE
+    // =====================================================
+
+    function handleAuthenticationFailure(error) {
+
+      console.error(
+        "Firebase Authentication error:",
+        error
+      );
+
+      showLoginScreen();
+
+      showError(
+        getFriendlyErrorMessage(error)
+      );
+    }
+
+    // =====================================================
+    // EMAIL LOGIN / REGISTRATION
+    // =====================================================
+
+    async function handleEmailAuthentication(mode) {
+
+      if (
+        authActionInProgress ||
+        !navigator.onLine ||
+        homeRedirectStarted
+      ) {
+        if (!navigator.onLine) {
+          showError("No internet connection. Please try again.");
+        }
+
+        return;
+      }
+
+      hideError();
+
+      const email = gmailInput.value
+        .trim()
+        .toLowerCase();
+
+      const password = passwordInput.value;
+
+      const name = nameInput.value;
+
+      // EMAIL VALIDATION
+
+      if (!isValidEmail(email)) {
+
+        showError("Please enter a valid email address.");
+
+        gmailInput.focus();
+
+        return;
+      }
+
+      // PASSWORD VALIDATION
+
+      if (!isValidPassword(password)) {
+
+        showError(
+          "Password must be 6-20 characters without spaces."
+        );
+
+        passwordInput.focus();
+
+        return;
+      }
+
+      // NAME VALIDATION FOR REGISTRATION
+
+      if (mode === "signup" && !isValidName(name)) {
+
+        validateName(true);
+
+        nameInput.focus();
+
+        return;
+      }
+
+      if (!beginAuthAction()) {
+        return;
+      }
+
+      showAuthLoading();
+
+      try {
+
+        // EMAIL REGISTRATION
+
+        if (mode === "signup") {
+
+          const credential =
+            await createUserWithEmailAndPassword(
+              auth,
+              email,
+              password
+            );
+
+          if (
+            !credential ||
+            !credential.user
+          ) {
+            throw new Error(
+              "Firebase account creation failed."
+            );
+          }
+
+          console.log(
+            "TileUp account created successfully."
+          );
+
+          // Name is intentionally not stored.
+          // No Firestore or backend request is made.
+
+          redirectToHome();
+
+          return;
+        }
+
+        // EMAIL LOGIN
+
+        if (mode === "login") {
+
+          const credential =
+            await signInWithEmailAndPassword(
+              auth,
+              email,
+              password
+            );
+
+          if (
+            !credential ||
+            !credential.user
+          ) {
+            throw new Error(
+              "Firebase email login failed."
+            );
+          }
+
+          console.log(
+            "TileUp login successful."
+          );
+
+          redirectToHome();
+
+          return;
+        }
+
+      } catch (error) {
+
+        handleAuthenticationFailure(error);
+      }
+    }
+
+    // =====================================================
+    // LOGIN BUTTON STATE
+    // =====================================================
+
+    function updateLoginButtonState() {
+
+      if (authActionInProgress) {
+
+        loginBtn.disabled = true;
+
+        return;
+      }
+
+      const emailValid =
+        isValidEmail(
+          gmailInput.value.trim().toLowerCase()
+        );
+
+      const passwordValid =
+        isValidPassword(passwordInput.value);
+
+      const nameValid = emailSignupMode
+        ? isValidName(nameInput.value)
+        : true;
+
+      loginBtn.disabled = !(
+        emailValid &&
+        passwordValid &&
+        nameValid
+      );
+    }
+
+    // =====================================================
+    // INPUT EVENTS
+    // =====================================================
+
+    gmailInput.addEventListener("input", () => {
+
+      hideError();
+
+      updateLoginButtonState();
+    });
+
+    passwordInput.addEventListener("input", () => {
+
+      hideError();
+
+      updateLoginButtonState();
+    });
+
+    nameInput.addEventListener("input", () => {
+
+      if (!emailSignupMode) return;
+
+      hideError();
+
+      validateName(false);
+
+      updateLoginButtonState();
+    });
+
+    nameInput.addEventListener("blur", () => {
+
+      if (
+        emailSignupMode &&
+        nameInput.value.length > 0
+      ) {
+        validateName(true);
+      }
+    });
+
+    // =====================================================
+    // MAIN BUTTON EVENTS
+    // =====================================================
+
+    emailEntryBtn.addEventListener("click", () => {
+
+      showEmailMode();
+    });
+
+    loginBtn.addEventListener("click", () => {
+
+      if (
+        authActionInProgress ||
+        loginBtn.disabled ||
+        !emailMode
+      ) {
+        return;
+      }
+
+      const mode = emailSignupMode
+        ? "signup"
+        : "login";
+
+      handleEmailAuthentication(mode);
+    });
+
+    // =====================================================
+    // ENTER KEY SUPPORT
+    // =====================================================
+
+    [nameInput, gmailInput, passwordInput].forEach(input => {
+
+      input.addEventListener("keydown", event => {
+
+        if (event.key !== "Enter") return;
+
+        event.preventDefault();
+
+        if (
+          emailMode &&
+          !loginBtn.disabled &&
+          !authActionInProgress
+        ) {
+          const mode = emailSignupMode
+            ? "signup"
+            : "login";
+
+          handleEmailAuthentication(mode);
+        }
+      });
+
+    });
+
+    // =====================================================
+    // AUTH STATE LISTENER
+    // =====================================================
+
+    onAuthStateChanged(auth, user => {
+
+      if (homeRedirectStarted) {
+        return;
+      }
+
+      // Initial authentication state.
+
+      if (!initialAuthStateResolved) {
+
+        initialAuthStateResolved = true;
+
+        if (user) {
+
+          console.log(
+            "Existing Firebase session detected."
+          );
+
+          redirectToHome();
+
+          return;
+        }
+
+        showLoginScreen();
+
+        return;
+      }
+
+      // A successful registration or login is already
+      // handling its own redirect.
+
+      if (authActionInProgress) {
+        return;
+      }
+
+      // Redirect authenticated users.
+
+      if (user) {
+
+        redirectToHome();
+
+      }
+
+    });
+
+    // =====================================================
+    // INITIAL STATE
+    // =====================================================
+
+    loginBtn.disabled = true;
+
+    updateToggle(false);
+
+    updateInternetStatus();
+
+    document.documentElement.style.background = "#0F1E30";
+
+    document.body.style.background = "#0F1E30";
+
+    console.log("TileUp Login initialized.");
+
+    console.log("Firebase SDK: 12.18.0");
+
+    console.log("Authentication: Firebase Authentication only.");
+
+    console.log("Email Registration: Enabled.");
+
+    console.log("Email Login: Enabled.");
+
+    console.log("Google Authentication: Removed.");
+
+    console.log("Backend Communication: Removed.");
+
+    console.log("Firestore Integration: Removed.");
+
+    console.log("Successful Authentication Redirect:", HOME_PAGE);
+
+  </script>
+
+</body>
+</html>

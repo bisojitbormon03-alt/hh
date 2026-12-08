@@ -1,0 +1,3686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Upload App</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+<style>
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html {
+        font-size: 16px;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background: #ffffff;
+        color: #1c1c1e;
+        padding: 0 0 100px;
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f5f5f7;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #c6c6c8;
+        border-radius: 8px;
+    }
+
+    .page-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.96);
+        border-bottom: 1px solid #e5e5ea;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 56px;
+        backdrop-filter: blur(2px);
+    }
+
+    .header-back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: none;
+        background: transparent;
+        color: #007aff;
+        font-size: 22px;
+        cursor: pointer;
+        border-radius: 50%;
+        transition: background 0.15s;
+        touch-action: manipulation;
+        flex-shrink: 0;
+    }
+
+    .header-title {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.3px;
+        color: #1c1c1e;
+        flex: 1;
+        text-align: center;
+        margin: 0 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .header-spacer {
+        width: 44px;
+        flex-shrink: 0;
+    }
+
+    .app-container {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 16px 18px 24px;
+    }
+
+    .form-section {
+        margin-bottom: 28px;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1c1c1e;
+        margin-bottom: 16px;
+        letter-spacing: -0.2px;
+    }
+
+    .section-divider {
+        border: none;
+        border-top: 1px solid #e5e5ea;
+        margin: 24px 0 20px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #1c1c1e;
+        margin-bottom: 5px;
+        letter-spacing: -0.1px;
+    }
+
+    .form-label .required-ast {
+        color: #ff3b30;
+        margin-left: 2px;
+    }
+
+    .form-input,
+    .form-textarea {
+        width: 100%;
+        font-size: 16px;
+        font-family: inherit;
+        padding: 12px 14px;
+        border: 1.5px solid #d1d1d6;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #1c1c1e;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+        touch-action: manipulation;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+        border-color: #007aff;
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+        color: #8e8e93;
+        font-weight: 400;
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 90px;
+        line-height: 1.5;
+    }
+
+    .validation-msg {
+        font-size: 13px;
+        color: #ff3b30;
+        margin-top: 4px;
+        display: none;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .validation-msg.show {
+        display: flex;
+    }
+
+    .validation-msg i {
+        font-size: 14px;
+    }
+
+    .form-group.error .form-input,
+    .form-group.error .form-textarea {
+        border-color: #ff3b30;
+    }
+
+    .form-group.error .form-input:focus,
+    .form-group.error .form-textarea:focus {
+        box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.12);
+    }
+
+    .upload-zone {
+        border: 1.5px dashed #d1d1d6;
+        border-radius: 12px;
+        padding: 28px 16px;
+        background: #f8f8fa;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        touch-action: manipulation;
+        position: relative;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .upload-zone:active {
+        background: #f0f0f2;
+        border-color: #007aff;
+    }
+
+    .upload-zone.dragover {
+        border-color: #007aff;
+        background: #e8f2ff;
+    }
+
+    .upload-zone .upload-icon {
+        font-size: 32px;
+        color: #8e8e93;
+        margin-bottom: 8px;
+    }
+
+    .upload-zone .upload-title {
+        font-size: 15px;
+        font-weight: 500;
+        color: #1c1c1e;
+    }
+
+    .upload-zone .upload-sub {
+        font-size: 13px;
+        color: #8e8e93;
+        margin-top: 4px;
+    }
+
+    .upload-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+        touch-action: manipulation;
+    }
+
+    .logo-preview-wrap {
+        display: none;
+        margin-top: 14px;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 12px;
+        background: #f8f8fa;
+        border-radius: 10px;
+        border: 1px solid #e5e5ea;
+    }
+
+    .logo-preview-wrap.show {
+        display: flex;
+    }
+
+    .logo-preview-img {
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1px solid #e5e5ea;
+        background: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .logo-preview-info {
+        flex: 1;
+        text-align: left;
+        font-size: 14px;
+        color: #1c1c1e;
+        word-break: break-word;
+        min-width: 0;
+    }
+
+    .logo-preview-info .file-name {
+        font-weight: 500;
+    }
+
+    .logo-preview-info .file-size {
+        font-size: 13px;
+        color: #8e8e93;
+        margin-left: 6px;
+    }
+
+    .logo-replace-btn,
+    .file-replace-btn {
+        background: none;
+        border: none;
+        color: #007aff;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 6px 14px;
+        border-radius: 6px;
+        touch-action: manipulation;
+        flex-shrink: 0;
+        min-height: 36px;
+    }
+
+    .logo-replace-btn:active,
+    .file-replace-btn:active {
+        background: rgba(0, 122, 255, 0.10);
+    }
+
+    .screenshots-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .screenshot-item {
+        position: relative;
+        width: calc(33.33% - 7px);
+        max-width: 120px;
+        aspect-ratio: 9 / 16;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e5e5ea;
+        background: #f8f8fa;
+        flex-shrink: 0;
+    }
+
+    .screenshot-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .screenshot-remove {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        touch-action: manipulation;
+        backdrop-filter: blur(4px);
+        transition: background 0.15s;
+        min-height: 26px;
+        min-width: 26px;
+    }
+
+    .screenshot-remove:active {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    .screenshot-add-box {
+        width: calc(33.33% - 7px);
+        max-width: 120px;
+        aspect-ratio: 9 / 16;
+        border-radius: 10px;
+        border: 1.5px dashed #d1d1d6;
+        background: #f8f8fa;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        touch-action: manipulation;
+        position: relative;
+        flex-shrink: 0;
+        min-height: 100px;
+    }
+
+    .screenshot-add-box:active {
+        background: #f0f0f2;
+        border-color: #007aff;
+    }
+
+    .screenshot-add-box i {
+        font-size: 28px;
+        color: #8e8e93;
+        margin-bottom: 2px;
+    }
+
+    .screenshot-add-box span {
+        font-size: 12px;
+        color: #8e8e93;
+    }
+
+    .screenshot-add-box input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+        touch-action: manipulation;
+    }
+
+    .file-preview-wrap {
+        display: none;
+        margin-top: 14px;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #f8f8fa;
+        border-radius: 10px;
+        border: 1px solid #e5e5ea;
+    }
+
+    .file-preview-wrap.show {
+        display: flex;
+    }
+
+    .file-preview-icon {
+        font-size: 32px;
+        color: #007aff;
+        flex-shrink: 0;
+        width: 40px;
+        text-align: center;
+    }
+
+    .file-preview-info {
+        flex: 1;
+        text-align: left;
+        font-size: 14px;
+        color: #1c1c1e;
+        word-break: break-word;
+        min-width: 0;
+    }
+
+    .file-preview-info .file-name {
+        font-weight: 500;
+    }
+
+    .file-preview-info .file-size {
+        font-size: 13px;
+        color: #8e8e93;
+        margin-left: 6px;
+    }
+
+    .bottom-action {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        padding: 14px 18px 18px;
+        border-top: 1px solid #e5e5ea;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+        z-index: 200;
+        max-width: 480px;
+        margin: 0 auto;
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 16px;
+        font-size: 17px;
+        font-weight: 600;
+        font-family: inherit;
+        color: #ffffff;
+        background: #007aff;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: background 0.2s, transform 0.1s, opacity 0.2s;
+        letter-spacing: -0.2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+    }
+
+    .btn-primary:active {
+        background: #0066d9;
+        transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.5;
+        transform: none;
+        pointer-events: none;
+    }
+
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999;
+        max-width: 420px;
+        width: 90%;
+        pointer-events: none;
+    }
+
+    .toast {
+        background: rgba(28, 28, 30, 0.92);
+        color: #ffffff;
+        padding: 14px 20px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        margin-bottom: 10px;
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideDown 0.3s ease-out;
+        backdrop-filter: blur(8px);
+    }
+
+    .toast.error {
+        background: rgba(255, 59, 48, 0.92);
+    }
+
+    .toast.success {
+        background: rgba(52, 199, 89, 0.92);
+    }
+
+    .toast .toast-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .toast .toast-msg {
+        flex: 1;
+        overflow-wrap: anywhere;
+    }
+
+    .toast .toast-close {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 18px;
+        cursor: pointer;
+        padding: 4px 8px;
+        touch-action: manipulation;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 420px) {
+        .app-container {
+            padding: 12px 14px 20px;
+        }
+
+        .form-input,
+        .form-textarea {
+            font-size: 15px;
+            padding: 11px 12px;
+        }
+
+        .upload-zone {
+            padding: 22px 12px;
+            min-height: 100px;
+        }
+
+        .upload-zone .upload-icon {
+            font-size: 28px;
+        }
+
+        .screenshot-item,
+        .screenshot-add-box {
+            width: calc(33.33% - 7px);
+        }
+
+        .bottom-action {
+            padding: 12px 14px 16px;
+        }
+
+        .btn-primary {
+            padding: 14px;
+            font-size: 16px;
+        }
+
+        .header-title {
+            font-size: 16px;
+        }
+    }
+
+    @media (min-width: 481px) {
+        .app-container {
+            padding: 20px 24px 30px;
+        }
+
+        .bottom-action {
+            padding: 16px 24px 20px;
+        }
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    .form-input:focus-visible,
+    .form-textarea:focus-visible,
+    .btn-primary:focus-visible,
+    .header-back:focus-visible,
+    .logo-replace-btn:focus-visible,
+    .file-replace-btn:focus-visible,
+    .screenshot-remove:focus-visible {
+        outline: 2px solid #007aff;
+        outline-offset: 2px;
+    }
+
+    .upload-zone,
+    .screenshot-add-box {
+        min-height: 100px;
+    }
+
+    /* ========================================================
+       NEW: UPLOAD METHOD TABS, FETCH BUTTON, STATUS, INFO CARD
+       ======================================================== */
+
+    .mode-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: #f2f2f7;
+        border-radius: 12px;
+    }
+
+    .mode-tab {
+        flex: 1;
+        min-height: 44px;
+        padding: 10px 8px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: #636366;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .mode-tab.active {
+        background: #ffffff;
+        color: #007aff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .mode-tab:focus-visible {
+        outline: 2px solid #007aff;
+        outline-offset: 2px;
+    }
+
+    .btn-secondary {
+        width: 100%;
+        min-height: 44px;
+        padding: 12px 16px;
+        margin-top: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: inherit;
+        color: #007aff;
+        background: rgba(0, 122, 255, 0.10);
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        touch-action: manipulation;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-secondary:active {
+        background: rgba(0, 122, 255, 0.20);
+    }
+
+    .btn-secondary:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    .btn-secondary:focus-visible {
+        outline: 2px solid #007aff;
+        outline-offset: 2px;
+    }
+
+    .status-line {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        align-items: flex-start;
+        gap: 8px;
+        background: #f2f2f7;
+        color: #3a3a3c;
+        overflow-wrap: anywhere;
+    }
+
+    .status-line.show {
+        display: flex;
+    }
+
+    .status-line.loading {
+        background: #e8f2ff;
+        color: #0a4ea3;
+    }
+
+    .status-line.success {
+        background: #e9f9ee;
+        color: #1b7a3a;
+    }
+
+    .status-line.error {
+        background: #ffecea;
+        color: #c4271c;
+    }
+
+    .status-line i {
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+
+    .info-card {
+        display: none;
+        margin-top: 14px;
+        padding: 12px 14px;
+        border: 1px solid #e5e5ea;
+        border-radius: 12px;
+        background: #f8f8fa;
+    }
+
+    .info-card.show {
+        display: block;
+    }
+
+    .info-card-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .info-card-head img {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1px solid #e5e5ea;
+        background: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .info-card-head .info-card-title {
+        font-size: 15px;
+        font-weight: 600;
+        word-break: break-word;
+        min-width: 0;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 0;
+        border-top: 1px solid #ececf0;
+        font-size: 13.5px;
+    }
+
+    .info-row .info-label {
+        color: #8e8e93;
+        flex-shrink: 0;
+    }
+
+    .info-row .info-value {
+        text-align: right;
+        font-weight: 500;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .form-hint {
+        font-size: 12.5px;
+        color: #8e8e93;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+
+    .method-note {
+        font-size: 13px;
+        color: #8e8e93;
+        margin: -6px 0 14px;
+        line-height: 1.45;
+    }
+</style>
+</head>
+
+<body>
+
+<header class="page-header" role="banner">
+    <button class="header-back" aria-label="Go back" type="button">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+
+    <span class="header-title">Upload App</span>
+    <span class="header-spacer"></span>
+</header>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<main class="app-container" role="main">
+
+    <!-- ===================== NEW: UPLOAD METHOD ===================== -->
+    <section class="form-section" aria-label="Upload Method">
+        <h2 class="section-title">Upload Method</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="Upload method">
+            <button class="mode-tab active" id="tabApk" type="button" role="tab" aria-selected="true" aria-controls="panelApk">
+                <i class="fab fa-android"></i> APK Upload
+            </button>
+            <button class="mode-tab" id="tabPlay" type="button" role="tab" aria-selected="false" aria-controls="panelPlay">
+                <i class="fab fa-google-play"></i> Play Store Link
+            </button>
+        </div>
+    </section>
+
+    <!-- ===================== NEW: APK PANEL ===================== -->
+    <section class="form-section" id="panelApk" role="tabpanel" aria-label="APK Upload">
+        <h2 class="section-title">App File</h2>
+        <p class="method-note">Only Android .apk files are accepted. App details are read automatically after you select the file.</p>
+
+        <div class="upload-zone" id="fileZone">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <div class="upload-title">Upload APK File</div>
+            <div class="upload-sub">Select an Android .apk file</div>
+            <input type="file" id="fileInput" accept=".apk,application/vnd.android.package-archive" aria-label="Select APK file" />
+        </div>
+
+        <div class="file-preview-wrap" id="filePreviewWrap">
+            <div class="file-preview-icon">
+                <i class="fab fa-android"></i>
+            </div>
+            <div class="file-preview-info">
+                <span class="file-name" id="filePreviewName">app.apk</span>
+                <span class="file-size" id="filePreviewSize">—</span>
+            </div>
+            <button class="file-replace-btn" id="fileReplaceBtn" type="button">Replace</button>
+        </div>
+
+        <div class="status-line" id="apkStatus" role="status"></div>
+        <div class="info-card" id="apkInfoCard" aria-label="Extracted APK information"></div>
+    </section>
+
+    <!-- ===================== NEW: PLAY STORE PANEL ===================== -->
+    <section class="form-section hidden" id="panelPlay" role="tabpanel" aria-label="Play Store Link">
+        <h2 class="section-title">Google Play Store</h2>
+        <p class="method-note">Enter a Play Store URL or a package name, then fetch the app information. You can edit everything afterwards.</p>
+
+        <div class="form-group" id="group-playInput">
+            <label class="form-label" for="playInput">
+                Play Store URL or Package Name <span class="required-ast">*</span>
+            </label>
+            <input class="form-input" id="playInput" type="text" inputmode="url" placeholder="https://play.google.com/store/apps/details?id=com.example.app" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <div class="validation-msg" id="val-playInput">
+                <i class="fas fa-exclamation-circle"></i> Enter a valid Google Play URL or package name.
+            </div>
+        </div>
+
+        <button class="btn-secondary" id="fetchPlayBtn" type="button" disabled>
+            <i class="fas fa-download"></i> Fetch App Information
+        </button>
+
+        <div class="status-line" id="playStatus" role="status"></div>
+        <div class="info-card" id="playInfoCard" aria-label="Fetched Play Store information"></div>
+
+        <div class="form-group" id="group-averageRating" style="margin-top:18px;">
+            <label class="form-label" for="averageRating">Average Rating</label>
+            <input class="form-input" id="averageRating" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="e.g. 4.5" />
+            <div class="form-hint">Numeric value from 0 to 5 (not the 1–5 star count array). Filled automatically when available.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="playDataSize">App Data Size</label>
+            <input class="form-input" id="playDataSize" type="text" placeholder="e.g. 45.2 MB" maxlength="30" autocomplete="off" />
+            <div class="form-hint" id="playDataSizeHint">Filled automatically when Google Play provides it. Otherwise enter it manually (optional).</div>
+        </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="form-section" aria-label="App Information">
+        <h2 class="section-title">App Information</h2>
+
+        <div class="form-group" id="group-appName">
+            <label class="form-label" for="appName">
+                App Name <span class="required-ast">*</span>
+            </label>
+            <input class="form-input" id="appName" type="text" placeholder="Enter app name" maxlength="120" autocomplete="off" />
+            <div class="validation-msg" id="val-appName">
+                <i class="fas fa-exclamation-circle"></i> App name is required.
+            </div>
+        </div>
+
+        <div class="form-group" id="group-package">
+            <label class="form-label" for="packageName">
+                Package Name <span class="required-ast">*</span>
+            </label>
+            <input class="form-input" id="packageName" type="text" placeholder="com.example.app" maxlength="120" autocomplete="off" />
+            <div class="validation-msg" id="val-package">
+                <i class="fas fa-exclamation-circle"></i> Package name is required.
+            </div>
+        </div>
+
+        <div class="form-group" id="group-category">
+            <label class="form-label" for="category">
+                Category <span class="required-ast">*</span>
+            </label>
+            <input class="form-input" id="category" type="text" placeholder="Enter category" maxlength="80" autocomplete="off" />
+            <div class="validation-msg" id="val-category">
+                <i class="fas fa-exclamation-circle"></i> Category is required.
+            </div>
+        </div>
+
+        <!-- NEW FILTER FIELD -->
+        <div class="form-group">
+            <label class="form-label" for="filter">Filter</label>
+            <input
+                class="form-input"
+                id="filter"
+                type="text"
+                placeholder="Enter filter"
+                autocomplete="off"
+            />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="tags">Tags</label>
+            <input class="form-input" id="tags" type="text" placeholder="Enter tags (comma separated)" maxlength="200" autocomplete="off" />
+        </div>
+
+        <div class="form-group" id="group-description">
+            <label class="form-label" for="description">
+                Description <span class="required-ast">*</span>
+            </label>
+            <textarea class="form-textarea" id="description" rows="4" placeholder="Enter app description"></textarea>
+            <div class="validation-msg" id="val-description">
+                <i class="fas fa-exclamation-circle"></i> Description is required.
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="permissions">Permissions</label>
+            <textarea class="form-textarea" id="permissions" rows="3" placeholder="Enter permissions (comma separated)"></textarea>
+        </div>
+
+        <div class="form-group" id="group-os">
+            <label class="form-label" for="requiredOs">
+                Required OS <span class="required-ast">*</span>
+            </label>
+            <input class="form-input" id="requiredOs" type="text" placeholder="e.g. Android 8.0 or later" maxlength="100" autocomplete="off" />
+            <div class="validation-msg" id="val-os">
+                <i class="fas fa-exclamation-circle"></i> Required OS is required.
+            </div>
+        </div>
+
+        <div class="form-group" id="group-version">
+            <label class="form-label" for="version">
+                Version <span class="required-ast">*</span>
+            </label>
+            <input class="form-input" id="version" type="text" placeholder="e.g. 1.0.0" maxlength="30" autocomplete="off" />
+            <div class="validation-msg" id="val-version">
+                <i class="fas fa-exclamation-circle"></i> Version is required.
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="developer">Developer</label>
+            <input class="form-input" id="developer" type="text" placeholder="Enter developer name" maxlength="120" autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="releaseNotes">Release Notes</label>
+            <textarea class="form-textarea" id="releaseNotes" rows="4" placeholder="Enter release notes"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="dataSafety">Data Safety</label>
+            <textarea class="form-textarea" id="dataSafety" name="dataSafety" rows="5" maxlength="2000" placeholder="Describe the app's data safety, data collection, data sharing, encryption, and data deletion policies."></textarea>
+        </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section class="form-section" aria-label="App Logo Upload">
+        <h2 class="section-title">App Logo</h2>
+
+        <div class="upload-zone" id="logoZone">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <div class="upload-title">Upload App Logo</div>
+            <div class="upload-sub">Select image file</div>
+            <input type="file" id="logoInput" accept="image/*" aria-label="Select app logo" />
+        </div>
+
+        <div class="logo-preview-wrap" id="logoPreviewWrap">
+            <img class="logo-preview-img" id="logoPreviewImg" src="#" alt="App logo preview" />
+            <div class="logo-preview-info">
+                <span class="file-name" id="logoFileName">logo.png</span>
+                <span class="file-size" id="logoFileSize">—</span>
+            </div>
+            <button class="logo-replace-btn" id="logoReplaceBtn" type="button">Replace</button>
+        </div>
+    </section>
+
+    <section class="form-section" aria-label="Screenshots Upload">
+        <h2 class="section-title">Screenshots</h2>
+
+        <div class="upload-zone" id="screenshotZone">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <div class="upload-title">Upload Screenshots</div>
+            <div class="upload-sub">Select one or more images</div>
+            <input type="file" id="screenshotInput" accept="image/*" multiple aria-label="Select screenshots" />
+        </div>
+
+        <div class="screenshots-grid" id="screenshotsGrid"></div>
+    </section>
+
+    <div class="bottom-action">
+        <button class="btn-primary" id="uploadBtn" type="button" disabled>
+            <i class="fas fa-cloud-upload-alt" style="font-size:18px;"></i>
+            Upload App
+        </button>
+    </div>
+
+</main>
+
+<script type="importmap">
+{
+    "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js",
+        "firebase/analytics": "https://www.gstatic.com/firebasejs/12.17.1/firebase-analytics.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js",
+        "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2"
+    }
+}
+</script>
+
+<script type="module">
+
+    // ============================================================
+    // FIREBASE IMPORTS
+    // ============================================================
+
+    import { initializeApp } from "firebase/app";
+
+    import {
+        getAnalytics,
+        isSupported
+    } from "firebase/analytics";
+
+    import {
+        getFirestore,
+        doc,
+        runTransaction
+    } from "firebase/firestore";
+
+    import {
+        getAuth,
+        onAuthStateChanged
+    } from "firebase/auth";
+
+    import { createClient } from "@supabase/supabase-js";
+
+
+    // ============================================================
+    // FIREBASE CONFIGURATION
+    // ============================================================
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDX4L1S3pZtFAoY28HDhCwv8Jp0BMrddb4",
+        authDomain: "app-deta-9107e.firebaseapp.com",
+        projectId: "app-deta-9107e",
+        messagingSenderId: "296341180391",
+        appId: "1:296341180391:web:53d645aa7354bda9eb3742",
+        measurementId: "G-YWPWVDGKK3"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+
+    const db = getFirestore(firebaseApp);
+
+    const auth = getAuth(firebaseApp);
+
+
+    // ============================================================
+    // OPTIONAL FIREBASE ANALYTICS
+    // ============================================================
+
+    isSupported()
+        .then((supported) => {
+            if (supported) {
+                getAnalytics(firebaseApp);
+            }
+        })
+        .catch((error) => {
+            console.warn(
+                "Firebase Analytics unavailable:",
+                error
+            );
+        });
+
+
+    // ============================================================
+    // SUPABASE CONFIGURATION
+    // ============================================================
+
+    const SUPABASE_URL =
+        "https://vpzxilldxgjdjmvolozn.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+        "sb_publishable_-_9UMjK4Ov_d0FPTyobGpw_Ir9CUa5e";
+
+    const supabase = createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+    );
+
+
+    // ============================================================
+    // NEW: BACKEND API CONFIGURATION
+    // Set this to the URL where the Node.js backend is deployed.
+    // You can also define window.APP_UPLOAD_BACKEND_URL in a
+    // separate <script> tag before this module. No secret is
+    // stored here; the backend verifies the Firebase ID token.
+    // ============================================================
+
+    const BACKEND_API_URL = String(
+        window.APP_UPLOAD_BACKEND_URL ||
+        "http://localhost:3000"
+    ).replace(/\/+$/, "");
+
+    // Keep in sync with MAX_APK_MB in backend/.env
+    const MAX_APK_SIZE_MB = 150;
+
+    const MAX_APK_SIZE_BYTES = MAX_APK_SIZE_MB * 1024 * 1024;
+
+    const ALLOWED_APK_MIME_TYPES = [
+        "",
+        "application/vnd.android.package-archive",
+        "application/octet-stream",
+        "application/zip",
+        "application/x-zip-compressed"
+    ];
+
+
+    // ============================================================
+    // ONLY PERMITTED FIRESTORE DOCUMENT
+    // ============================================================
+
+    const STORAGE_DOCUMENT_REF = doc(
+        db,
+        "store",
+        "HLkJZNcBt9XnAACciW2sZHNfmkS2"
+    );
+
+    const SAFE_DOCUMENT_SIZE_LIMIT = 900 * 1024;
+
+
+    // ============================================================
+    // SUPABASE STORAGE BUCKETS
+    // ============================================================
+
+    const BUCKET_APP_FILE = "apk";
+
+    const BUCKET_LOGO = "logo";
+
+    const BUCKET_SCREENSHOT = "picture";
+
+
+    // ============================================================
+    // DOM REFERENCES
+    // ============================================================
+
+    const appName = document.getElementById("appName");
+    const packageName = document.getElementById("packageName");
+    const category = document.getElementById("category");
+
+    // NEW FILTER INPUT REFERENCE
+    const filter = document.getElementById("filter");
+
+    const tags = document.getElementById("tags");
+    const description = document.getElementById("description");
+    const permissions = document.getElementById("permissions");
+    const requiredOs = document.getElementById("requiredOs");
+    const version = document.getElementById("version");
+    const developer = document.getElementById("developer");
+    const releaseNotes = document.getElementById("releaseNotes");
+    const dataSafety = document.getElementById("dataSafety");
+
+    const logoInput = document.getElementById("logoInput");
+    const logoZone = document.getElementById("logoZone");
+    const logoPreviewWrap = document.getElementById("logoPreviewWrap");
+    const logoPreviewImg = document.getElementById("logoPreviewImg");
+    const logoFileName = document.getElementById("logoFileName");
+    const logoFileSize = document.getElementById("logoFileSize");
+    const logoReplaceBtn = document.getElementById("logoReplaceBtn");
+
+    const screenshotInput = document.getElementById("screenshotInput");
+    const screenshotZone = document.getElementById("screenshotZone");
+    const screenshotsGrid = document.getElementById("screenshotsGrid");
+
+    const fileInput = document.getElementById("fileInput");
+    const fileZone = document.getElementById("fileZone");
+    const filePreviewWrap = document.getElementById("filePreviewWrap");
+    const filePreviewName = document.getElementById("filePreviewName");
+    const filePreviewSize = document.getElementById("filePreviewSize");
+    const fileReplaceBtn = document.getElementById("fileReplaceBtn");
+
+    const uploadBtn = document.getElementById("uploadBtn");
+    const toastContainer = document.getElementById("toastContainer");
+
+    // NEW: upload method references
+    const tabApk = document.getElementById("tabApk");
+    const tabPlay = document.getElementById("tabPlay");
+    const panelApk = document.getElementById("panelApk");
+    const panelPlay = document.getElementById("panelPlay");
+    const apkStatus = document.getElementById("apkStatus");
+    const apkInfoCard = document.getElementById("apkInfoCard");
+    const playInput = document.getElementById("playInput");
+    const fetchPlayBtn = document.getElementById("fetchPlayBtn");
+    const playStatus = document.getElementById("playStatus");
+    const playInfoCard = document.getElementById("playInfoCard");
+    const averageRatingInput = document.getElementById("averageRating");
+    const playDataSizeInput = document.getElementById("playDataSize");
+    const playDataSizeHint = document.getElementById("playDataSizeHint");
+    const playInputGroup = document.getElementById("group-playInput");
+    const playInputMessage = document.getElementById("val-playInput");
+
+
+    // ============================================================
+    // VALIDATION REFERENCES
+    // ============================================================
+
+    const validationElements = [
+        {
+            input: appName,
+            message: document.getElementById("val-appName"),
+            group: document.getElementById("group-appName")
+        },
+        {
+            input: packageName,
+            message: document.getElementById("val-package"),
+            group: document.getElementById("group-package")
+        },
+        {
+            input: category,
+            message: document.getElementById("val-category"),
+            group: document.getElementById("group-category")
+        },
+        {
+            input: description,
+            message: document.getElementById("val-description"),
+            group: document.getElementById("group-description")
+        },
+        {
+            input: requiredOs,
+            message: document.getElementById("val-os"),
+            group: document.getElementById("group-os")
+        },
+        {
+            input: version,
+            message: document.getElementById("val-version"),
+            group: document.getElementById("group-version")
+        }
+    ];
+
+
+    // ============================================================
+    // APPLICATION STATE
+    // ============================================================
+
+    let logoFile = null;
+
+    let screenshotFiles = [];
+
+    let appFile = null;
+
+    let isUploading = false;
+
+    let authChecked = false;
+
+    let currentUser = null;
+
+    let uploadSucceeded = false;
+
+    // NEW: "apk" or "play_store"
+    let uploadMode = "apk";
+
+    // NEW: background request state
+    let isAnalyzingApk = false;
+
+    let isFetchingPlay = false;
+
+    let apkAnalysisToken = 0;
+
+    let playFetchToken = 0;
+
+
+    // ============================================================
+    // GENERAL HELPERS
+    // ============================================================
+
+    function formatFileSize(bytes) {
+
+        if (!Number.isFinite(bytes) || bytes < 0) {
+            return "0 B";
+        }
+
+        if (bytes === 0) {
+            return "0 B";
+        }
+
+        const units = ["B", "KB", "MB", "GB", "TB"];
+
+        const index = Math.min(
+            Math.floor(Math.log(bytes) / Math.log(1024)),
+            units.length - 1
+        );
+
+        const value = bytes / Math.pow(1024, index);
+
+        return `${value.toFixed(1)} ${units[index]}`;
+    }
+
+
+    function getFileExtension(filename) {
+
+        const parts = String(filename).split(".");
+
+        return parts.length > 1
+            ? parts.pop().toLowerCase()
+            : "";
+    }
+
+
+    function isImageFile(file) {
+
+        return Boolean(
+            file &&
+            typeof file.type === "string" &&
+            file.type.startsWith("image/")
+        );
+    }
+
+
+    function createUniqueId() {
+
+        if (
+            window.crypto &&
+            typeof window.crypto.randomUUID === "function"
+        ) {
+            return window.crypto.randomUUID();
+        }
+
+        return (
+            Date.now().toString(36) +
+            "_" +
+            Math.random().toString(36).slice(2) +
+            "_" +
+            Math.random().toString(36).slice(2)
+        );
+    }
+
+
+    function getSafeFileName(originalName) {
+
+        const extension = getFileExtension(originalName);
+
+        const baseName = String(originalName)
+            .replace(/\.[^.]+$/, "")
+            .replace(/[^a-zA-Z0-9_-]/g, "_")
+            .slice(0, 100);
+
+        const safeBase = baseName || "file";
+
+        return extension
+            ? `${safeBase}.${extension}`
+            : safeBase;
+    }
+
+
+    function parseCommaSeparated(value) {
+
+        return String(value)
+            .split(",")
+            .map(item => item.trim())
+            .filter(item => item.length > 0);
+    }
+
+
+    function getCurrentAuthenticatedUser(expectedUid = null) {
+
+        const user = auth.currentUser;
+
+        if (!user || !user.uid) {
+            throw new Error(
+                "Authentication is required. Please sign in before uploading."
+            );
+        }
+
+        if (
+            expectedUid &&
+            user.uid !== expectedUid
+        ) {
+            throw new Error(
+                "The authenticated account changed during upload. Please try again."
+            );
+        }
+
+        return user;
+    }
+
+
+    // ============================================================
+    // RANDOM APPLICATION RECORD KEY GENERATOR
+    // Format: UNIX_TIMESTAMP_8_RANDOM_CHARACTERS
+    // Example: 1794567890123_aB7xP9kQ
+    // ============================================================
+
+    function generateRandomCharacters(length = 8) {
+
+        const characters =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+        const randomValues = new Uint8Array(length);
+
+        window.crypto.getRandomValues(randomValues);
+
+        let result = "";
+
+        for (let index = 0; index < length; index++) {
+
+            result += characters[
+                randomValues[index] % characters.length
+            ];
+        }
+
+        return result;
+    }
+
+
+    function getNextAppKey(existingData) {
+
+        const existingKeys = existingData || {};
+
+        for (let attempt = 0; attempt < 20; attempt++) {
+
+            const timestamp = Date.now();
+
+            const randomCharacters =
+                generateRandomCharacters(8);
+
+            const appKey =
+                `${timestamp}_${randomCharacters}`;
+
+            if (
+                !Object.prototype.hasOwnProperty.call(
+                    existingKeys,
+                    appKey
+                )
+            ) {
+                return appKey;
+            }
+        }
+
+        throw new Error(
+            "Could not generate a unique application record key. Please try again."
+        );
+    }
+
+
+    // ============================================================
+    // TOAST NOTIFICATION SYSTEM
+    // ============================================================
+
+    function showToast(message, type = "info", duration = 5000) {
+
+        const iconMap = {
+            info: "fa-info-circle",
+            success: "fa-check-circle",
+            error: "fa-exclamation-circle"
+        };
+
+        const toast = document.createElement("div");
+
+        toast.className =
+            `toast ${
+                type === "success" || type === "error"
+                    ? type
+                    : ""
+            }`;
+
+        const icon = document.createElement("i");
+
+        icon.className =
+            `fas ${iconMap[type] || iconMap.info} toast-icon`;
+
+        const text = document.createElement("span");
+
+        text.className = "toast-msg";
+
+        text.textContent = String(message);
+
+        const closeButton = document.createElement("button");
+
+        closeButton.className = "toast-close";
+
+        closeButton.type = "button";
+
+        closeButton.setAttribute("aria-label", "Dismiss");
+
+        closeButton.textContent = "×";
+
+        closeButton.addEventListener("click", () => {
+            toast.remove();
+        });
+
+        toast.append(icon, text, closeButton);
+
+        toastContainer.appendChild(toast);
+
+        if (duration > 0) {
+            window.setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, duration);
+        }
+    }
+
+
+    // ============================================================
+    // UPLOAD BUTTON STATE
+    // ============================================================
+
+    function updateUploadButton() {
+
+        const canUpload =
+            authChecked &&
+            Boolean(currentUser) &&
+            Boolean(auth.currentUser) &&
+            !isUploading &&
+            !isAnalyzingApk &&
+            !uploadSucceeded;
+
+        uploadBtn.disabled = !canUpload;
+
+        if (isUploading) {
+            return;
+        }
+
+        uploadBtn.innerHTML =
+            '<i class="fas fa-cloud-upload-alt" style="font-size:18px;"></i> Upload App';
+    }
+
+
+    function setUploadProgress(label) {
+
+        uploadBtn.disabled = true;
+
+        uploadBtn.innerHTML =
+            `<i class="fas fa-spinner fa-spin"></i> ${label}`;
+    }
+
+
+    // ============================================================
+    // NEW: STATUS LINE + INFO CARD HELPERS
+    // All dynamic text is inserted with textContent (APK and
+    // Play Store data is untrusted and must never be parsed as HTML).
+    // ============================================================
+
+    function setStatus(element, state, message) {
+
+        element.className = "status-line";
+
+        element.textContent = "";
+
+        if (!state || !message) {
+            return;
+        }
+
+        const iconClass = {
+            loading: "fa-spinner fa-spin",
+            success: "fa-check-circle",
+            error: "fa-exclamation-circle",
+            info: "fa-info-circle"
+        }[state] || "fa-info-circle";
+
+        const icon = document.createElement("i");
+
+        icon.className = `fas ${iconClass}`;
+
+        const text = document.createElement("span");
+
+        text.textContent = message;
+
+        element.append(icon, text);
+
+        element.classList.add("show", state);
+    }
+
+
+    function renderInfoCard(card, title, iconUrl, rows) {
+
+        card.textContent = "";
+
+        const head = document.createElement("div");
+
+        head.className = "info-card-head";
+
+        if (iconUrl) {
+
+            const image = document.createElement("img");
+
+            image.src = iconUrl;
+
+            image.alt = "App icon";
+
+            head.appendChild(image);
+        }
+
+        const titleElement = document.createElement("div");
+
+        titleElement.className = "info-card-title";
+
+        titleElement.textContent = title || "Unnamed app";
+
+        head.appendChild(titleElement);
+
+        card.appendChild(head);
+
+        rows
+            .filter(row => row.value !== undefined && row.value !== null && String(row.value) !== "")
+            .forEach(row => {
+
+                const rowElement = document.createElement("div");
+
+                rowElement.className = "info-row";
+
+                const label = document.createElement("span");
+
+                label.className = "info-label";
+
+                label.textContent = row.label;
+
+                const value = document.createElement("span");
+
+                value.className = "info-value";
+
+                value.textContent = String(row.value);
+
+                rowElement.append(label, value);
+
+                card.appendChild(rowElement);
+            });
+
+        card.classList.add("show");
+    }
+
+
+    function hideInfoCard(card) {
+
+        card.textContent = "";
+
+        card.classList.remove("show");
+    }
+
+
+    // Writes a value into a form field and clears its validation error.
+    function fillField(input, value) {
+
+        if (value === undefined || value === null) {
+            return;
+        }
+
+        const text = String(value).trim();
+
+        if (!text) {
+            return;
+        }
+
+        input.value = text;
+
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+
+    async function dataUrlToFile(dataUrl, baseName) {
+
+        const response = await fetch(dataUrl);
+
+        const blob = await response.blob();
+
+        const extensionMap = {
+            "image/png": "png",
+            "image/jpeg": "jpg",
+            "image/webp": "webp"
+        };
+
+        const extension = extensionMap[blob.type] || "png";
+
+        return new File(
+            [blob],
+            `${baseName || "logo"}.${extension}`,
+            { type: blob.type || "image/png" }
+        );
+    }
+
+
+    async function callBackend(path, options = {}) {
+
+        const user = getCurrentAuthenticatedUser();
+
+        let token;
+
+        try {
+            token = await user.getIdToken();
+        } catch (error) {
+            throw new Error(
+                "Could not verify your sign-in. Please sign in again."
+            );
+        }
+
+        const headers = {
+            ...(options.headers || {}),
+            Authorization: `Bearer ${token}`
+        };
+
+        let response;
+
+        try {
+
+            response = await fetch(`${BACKEND_API_URL}${path}`, {
+                ...options,
+                headers
+            });
+
+        } catch (error) {
+
+            throw new Error(
+                "Could not reach the backend server. Check that it is running and that BACKEND_API_URL / CORS are configured correctly."
+            );
+        }
+
+        let payload = null;
+
+        try {
+            payload = await response.json();
+        } catch (error) {
+            payload = null;
+        }
+
+        if (!response.ok || !payload || payload.ok !== true) {
+
+            throw new Error(
+                (payload && payload.error) ||
+                `The backend returned an error (HTTP ${response.status}).`
+            );
+        }
+
+        return payload.data;
+    }
+
+
+    // ============================================================
+    // NEW: UPLOAD METHOD SWITCHING (no reload, no data reset)
+    // ============================================================
+
+    function setUploadMode(mode) {
+
+        uploadMode = mode === "play_store" ? "play_store" : "apk";
+
+        const isApk = uploadMode === "apk";
+
+        tabApk.classList.toggle("active", isApk);
+
+        tabPlay.classList.toggle("active", !isApk);
+
+        tabApk.setAttribute("aria-selected", String(isApk));
+
+        tabPlay.setAttribute("aria-selected", String(!isApk));
+
+        panelApk.classList.toggle("hidden", !isApk);
+
+        panelPlay.classList.toggle("hidden", isApk);
+    }
+
+
+    tabApk.addEventListener("click", () => setUploadMode("apk"));
+
+    tabPlay.addEventListener("click", () => setUploadMode("play_store"));
+
+
+    // ============================================================
+    // LOGO PREVIEW
+    // ============================================================
+
+    function handleLogoFile(file) {
+
+        if (!file) return;
+
+        if (!isImageFile(file)) {
+
+            showToast(
+                "Please select an image file for the logo.",
+                "error"
+            );
+
+            logoInput.value = "";
+
+            return;
+        }
+
+        logoFile = file;
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+
+            logoPreviewImg.src = event.target.result;
+
+            logoFileName.textContent = file.name;
+
+            logoFileSize.textContent = formatFileSize(file.size);
+
+            logoPreviewWrap.classList.add("show");
+
+            logoZone.style.display = "none";
+        };
+
+        reader.onerror = function() {
+
+            logoFile = null;
+
+            showToast(
+                "Could not preview the selected logo.",
+                "error"
+            );
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+
+    logoInput.addEventListener("change", function() {
+
+        if (this.files && this.files.length > 0) {
+            handleLogoFile(this.files[0]);
+        }
+
+        this.value = "";
+    });
+
+
+    logoReplaceBtn.addEventListener("click", function(event) {
+
+        event.stopPropagation();
+
+        logoFile = null;
+
+        logoPreviewWrap.classList.remove("show");
+
+        logoZone.style.display = "flex";
+
+        logoInput.value = "";
+
+        logoPreviewImg.src = "#";
+    });
+
+
+    // ============================================================
+    // SCREENSHOTS
+    // ============================================================
+
+    function renderScreenshots() {
+
+        screenshotsGrid.innerHTML = "";
+
+        screenshotFiles.forEach((file, index) => {
+
+            const item = document.createElement("div");
+
+            item.className = "screenshot-item";
+
+            const image = document.createElement("img");
+
+            image.alt = `Screenshot ${index + 1}`;
+
+            const reader = new FileReader();
+
+            reader.onload = function(event) {
+                image.src = event.target.result;
+            };
+
+            reader.onerror = function() {
+
+                showToast(
+                    `Could not preview screenshot ${index + 1}.`,
+                    "error"
+                );
+            };
+
+            reader.readAsDataURL(file);
+
+            const removeButton = document.createElement("button");
+
+            removeButton.className = "screenshot-remove";
+
+            removeButton.type = "button";
+
+            removeButton.setAttribute(
+                "aria-label",
+                `Remove screenshot ${index + 1}`
+            );
+
+            const removeIcon = document.createElement("i");
+
+            removeIcon.className = "fas fa-times";
+
+            removeButton.appendChild(removeIcon);
+
+            removeButton.addEventListener("click", function(event) {
+
+                event.stopPropagation();
+
+                screenshotFiles.splice(index, 1);
+
+                renderScreenshots();
+            });
+
+            item.append(image, removeButton);
+
+            screenshotsGrid.appendChild(item);
+        });
+
+
+        const addBox = document.createElement("div");
+
+        addBox.className = "screenshot-add-box";
+
+        const addIcon = document.createElement("i");
+
+        addIcon.className = "fas fa-plus-circle";
+
+        const addText = document.createElement("span");
+
+        addText.textContent = "Add";
+
+        const input = document.createElement("input");
+
+        input.type = "file";
+
+        input.accept = "image/*";
+
+        input.multiple = true;
+
+        input.setAttribute("aria-label", "Add screenshots");
+
+        input.addEventListener("change", function() {
+
+            if (this.files) {
+                addScreenshotFiles(this.files);
+            }
+
+            this.value = "";
+        });
+
+        addBox.append(addIcon, addText, input);
+
+        screenshotsGrid.appendChild(addBox);
+
+        screenshotZone.style.display =
+            screenshotFiles.length > 0 ? "none" : "flex";
+    }
+
+
+    function addScreenshotFiles(files) {
+
+        let added = 0;
+
+        let rejected = 0;
+
+        for (const file of files) {
+
+            if (isImageFile(file)) {
+                screenshotFiles.push(file);
+                added++;
+            } else {
+                rejected++;
+            }
+        }
+
+        if (added > 0) {
+            renderScreenshots();
+        }
+
+        if (rejected > 0) {
+
+            showToast(
+                "Some files were skipped because they are not valid images.",
+                "error"
+            );
+        }
+
+        if (added === 0 && rejected === 0) {
+
+            showToast(
+                "Please select image files for screenshots.",
+                "error"
+            );
+        }
+    }
+
+
+    renderScreenshots();
+
+
+    screenshotInput.addEventListener("change", function() {
+
+        if (this.files && this.files.length > 0) {
+            addScreenshotFiles(this.files);
+        }
+
+        this.value = "";
+    });
+
+
+    // ============================================================
+    // APPLICATION FILE (APK ONLY)
+    // ============================================================
+
+    // Reads the first 4 bytes: a real APK is a ZIP and starts with PK\x03\x04.
+    async function hasZipSignature(file) {
+
+        try {
+
+            const buffer = await file.slice(0, 4).arrayBuffer();
+
+            const bytes = new Uint8Array(buffer);
+
+            return (
+                bytes.length === 4 &&
+                bytes[0] === 0x50 &&
+                bytes[1] === 0x4b &&
+                bytes[2] === 0x03 &&
+                bytes[3] === 0x04
+            );
+
+        } catch (error) {
+
+            return false;
+        }
+    }
+
+
+    function resetAppFileSelection() {
+
+        appFile = null;
+
+        apkAnalysisToken++;
+
+        isAnalyzingApk = false;
+
+        filePreviewWrap.classList.remove("show");
+
+        fileZone.style.display = "flex";
+
+        fileInput.value = "";
+
+        setStatus(apkStatus, null, null);
+
+        hideInfoCard(apkInfoCard);
+
+        updateUploadButton();
+    }
+
+
+    async function handleAppFile(file) {
+
+        if (!file) return;
+
+        const extension = getFileExtension(file.name);
+
+        if (extension !== "apk") {
+
+            showToast(
+                "Only Android .apk files are accepted. .aab, .ipa, .zip and other files are not allowed.",
+                "error"
+            );
+
+            fileInput.value = "";
+
+            return;
+        }
+
+        if (!ALLOWED_APK_MIME_TYPES.includes(file.type)) {
+
+            showToast(
+                "This file type is not a valid APK.",
+                "error"
+            );
+
+            fileInput.value = "";
+
+            return;
+        }
+
+        if (file.size <= 0) {
+
+            showToast("The selected APK file is empty.", "error");
+
+            fileInput.value = "";
+
+            return;
+        }
+
+        if (file.size > MAX_APK_SIZE_BYTES) {
+
+            showToast(
+                `The APK is too large. Maximum allowed size is ${MAX_APK_SIZE_MB} MB.`,
+                "error"
+            );
+
+            fileInput.value = "";
+
+            return;
+        }
+
+        if (!(await hasZipSignature(file))) {
+
+            showToast(
+                "The selected file is not a valid APK (invalid file signature).",
+                "error"
+            );
+
+            fileInput.value = "";
+
+            return;
+        }
+
+        appFile = file;
+
+        filePreviewName.textContent = file.name;
+
+        filePreviewSize.textContent = formatFileSize(file.size);
+
+        filePreviewWrap.classList.add("show");
+
+        fileZone.style.display = "none";
+
+        analyzeSelectedApk(file);
+    }
+
+
+    fileInput.addEventListener("change", function() {
+
+        if (this.files && this.files.length > 0) {
+            handleAppFile(this.files[0]);
+        }
+
+        this.value = "";
+    });
+
+
+    fileReplaceBtn.addEventListener("click", function(event) {
+
+        event.stopPropagation();
+
+        resetAppFileSelection();
+    });
+
+
+    // ============================================================
+    // NEW: APK METADATA EXTRACTION (via backend)
+    // ============================================================
+
+    async function analyzeSelectedApk(file) {
+
+        const token = ++apkAnalysisToken;
+
+        isAnalyzingApk = true;
+
+        updateUploadButton();
+
+        hideInfoCard(apkInfoCard);
+
+        setStatus(
+            apkStatus,
+            "loading",
+            "Reading APK information…"
+        );
+
+        try {
+
+            const formData = new FormData();
+
+            formData.append("apk", file, file.name);
+
+            const data = await callBackend("/api/apk/metadata", {
+                method: "POST",
+                body: formData
+            });
+
+            // The user replaced the file while this request was running.
+            if (token !== apkAnalysisToken) {
+                return;
+            }
+
+            fillField(appName, data.appName);
+
+            fillField(packageName, data.packageName);
+
+            fillField(version, data.versionName);
+
+            if (data.minAndroid) {
+                fillField(requiredOs, `${data.minAndroid} or later`);
+            }
+
+            if (Array.isArray(data.permissions) && data.permissions.length > 0) {
+                fillField(permissions, data.permissions.join(", "));
+            }
+
+            let iconUrl = null;
+
+            if (data.iconDataUrl) {
+
+                try {
+
+                    const iconFile = await dataUrlToFile(
+                        data.iconDataUrl,
+                        `${data.packageName || "app"}_icon`
+                    );
+
+                    if (token !== apkAnalysisToken) {
+                        return;
+                    }
+
+                    handleLogoFile(iconFile);
+
+                    iconUrl = data.iconDataUrl;
+
+                } catch (error) {
+
+                    console.warn("Could not use the extracted icon:", error);
+
+                    showToast(
+                        "The icon was extracted but could not be loaded. Please upload a logo manually.",
+                        "error"
+                    );
+                }
+            } else {
+
+                showToast(
+                    "The app icon could not be extracted from this APK. Please upload a logo manually.",
+                    "info",
+                    6000
+                );
+            }
+
+            renderInfoCard(
+                apkInfoCard,
+                data.appName || file.name,
+                iconUrl,
+                [
+                    { label: "Package", value: data.packageName },
+                    { label: "Version name", value: data.versionName },
+                    { label: "Version code", value: data.versionCode },
+                    { label: "Minimum Android", value: data.minAndroid || data.minSdkVersion },
+                    { label: "Target Android", value: data.targetAndroid || data.targetSdkVersion },
+                    { label: "Permissions", value: Array.isArray(data.permissions) ? data.permissions.length : "" },
+                    { label: "APK size", value: formatFileSize(file.size) }
+                ]
+            );
+
+            const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+
+            setStatus(
+                apkStatus,
+                "success",
+                warnings.length > 0
+                    ? `APK information extracted. ${warnings.join(" ")}`
+                    : "APK information extracted. You can edit any field below."
+            );
+
+        } catch (error) {
+
+            if (token !== apkAnalysisToken) {
+                return;
+            }
+
+            console.error("APK analysis failed:", error);
+
+            setStatus(
+                apkStatus,
+                "error",
+                `${error.message} You can still fill in the details manually.`
+            );
+
+            showToast(error.message, "error", 7000);
+
+        } finally {
+
+            if (token === apkAnalysisToken) {
+
+                isAnalyzingApk = false;
+
+                updateUploadButton();
+            }
+        }
+    }
+
+
+    // ============================================================
+    // NEW: PLAY STORE LINK / PACKAGE NAME PARSING
+    // ============================================================
+
+    const PACKAGE_NAME_PATTERN =
+        /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/;
+
+    function parsePlayStoreInput(rawValue) {
+
+        const raw = String(rawValue || "").trim();
+
+        if (!raw || raw.length > 300) {
+            return null;
+        }
+
+        let packageId = null;
+
+        if (/^https?:\/\//i.test(raw)) {
+
+            let url;
+
+            try {
+                url = new URL(raw);
+            } catch (error) {
+                return null;
+            }
+
+            if (
+                url.hostname !== "play.google.com" ||
+                !/^\/store\/apps\/details\/?$/.test(url.pathname)
+            ) {
+                return null;
+            }
+
+            packageId = url.searchParams.get("id");
+
+        } else {
+
+            packageId = raw;
+        }
+
+        if (
+            !packageId ||
+            packageId.length > 150 ||
+            !PACKAGE_NAME_PATTERN.test(packageId)
+        ) {
+            return null;
+        }
+
+        return {
+            packageId,
+            playStoreUrl:
+                `https://play.google.com/store/apps/details?id=${packageId}`
+        };
+    }
+
+
+    function validatePlayInput() {
+
+        const valid = Boolean(parsePlayStoreInput(playInput.value));
+
+        playInputMessage.classList.toggle("show", !valid);
+
+        playInputGroup.classList.toggle("error", !valid);
+
+        return valid;
+    }
+
+
+    function updateFetchPlayButton() {
+
+        fetchPlayBtn.disabled =
+            isFetchingPlay ||
+            !authChecked ||
+            !currentUser ||
+            playInput.value.trim().length === 0;
+    }
+
+
+    playInput.addEventListener("input", () => {
+
+        if (parsePlayStoreInput(playInput.value)) {
+
+            playInputMessage.classList.remove("show");
+
+            playInputGroup.classList.remove("error");
+        }
+
+        updateFetchPlayButton();
+    });
+
+
+    playInput.addEventListener("blur", () => {
+
+        if (playInput.value.trim().length > 0) {
+            validatePlayInput();
+        }
+    });
+
+
+    playInput.addEventListener("keydown", (event) => {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            fetchPlayStoreInformation();
+        }
+    });
+
+
+    // ============================================================
+    // NEW: PLAY STORE METADATA FETCH (via backend)
+    // ============================================================
+
+    async function fetchPlayStoreInformation() {
+
+        if (isFetchingPlay) {
+            return;
+        }
+
+        if (!validatePlayInput()) {
+
+            showToast(
+                "Enter a valid Google Play URL or package name.",
+                "error"
+            );
+
+            return;
+        }
+
+        const token = ++playFetchToken;
+
+        isFetchingPlay = true;
+
+        updateFetchPlayButton();
+
+        fetchPlayBtn.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Fetching…';
+
+        hideInfoCard(playInfoCard);
+
+        setStatus(
+            playStatus,
+            "loading",
+            "Fetching information from Google Play…"
+        );
+
+        try {
+
+            const data = await callBackend("/api/playstore/metadata", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ input: playInput.value.trim() })
+            });
+
+            if (token !== playFetchToken) {
+                return;
+            }
+
+            fillField(appName, data.appName);
+
+            fillField(packageName, data.packageName);
+
+            fillField(category, data.category);
+
+            // Optional extras are only filled when the field is still empty,
+            // so nothing the user typed is overwritten.
+            if (!developer.value.trim()) fillField(developer, data.developer);
+
+            if (!version.value.trim()) fillField(version, data.version);
+
+            if (!requiredOs.value.trim()) fillField(requiredOs, data.requiredOs);
+
+            if (!description.value.trim()) fillField(description, data.description);
+
+            if (!releaseNotes.value.trim()) fillField(releaseNotes, data.releaseNotes);
+
+            if (Number.isFinite(data.averageRating)) {
+                averageRatingInput.value = String(data.averageRating);
+            }
+
+            if (data.appDataSize) {
+
+                playDataSizeInput.value = data.appDataSize;
+
+                playDataSizeHint.textContent =
+                    "Retrieved from Google Play. You can edit it.";
+
+            } else {
+
+                playDataSizeInput.focus({ preventScroll: true });
+
+                playDataSizeHint.textContent =
+                    "Google Play did not provide a reliable size. Enter it manually (optional).";
+            }
+
+            let logoShown = null;
+
+            if (data.logoDataUrl) {
+
+                try {
+
+                    const logo = await dataUrlToFile(
+                        data.logoDataUrl,
+                        `${data.packageName || "app"}_logo`
+                    );
+
+                    if (token !== playFetchToken) {
+                        return;
+                    }
+
+                    handleLogoFile(logo);
+
+                    logoShown = data.logoDataUrl;
+
+                } catch (error) {
+
+                    console.warn("Could not use the Play Store logo:", error);
+                }
+            }
+
+            renderInfoCard(
+                playInfoCard,
+                data.appName || data.packageName,
+                logoShown,
+                [
+                    { label: "Package", value: data.packageName },
+                    { label: "Category", value: data.category },
+                    { label: "Developer", value: data.developer },
+                    { label: "Average rating", value: Number.isFinite(data.averageRating) ? data.averageRating : "" },
+                    { label: "App data size", value: data.appDataSize }
+                ]
+            );
+
+            const warnings = Array.isArray(data.warnings) ? data.warnings : [];
+
+            setStatus(
+                playStatus,
+                "success",
+                warnings.length > 0
+                    ? `App information fetched. ${warnings.join(" ")}`
+                    : "App information fetched. You can edit any field below."
+            );
+
+        } catch (error) {
+
+            if (token !== playFetchToken) {
+                return;
+            }
+
+            console.error("Play Store fetch failed:", error);
+
+            setStatus(
+                playStatus,
+                "error",
+                `${error.message} You can still enter the app details manually.`
+            );
+
+            showToast(error.message, "error", 7000);
+
+        } finally {
+
+            if (token === playFetchToken) {
+
+                isFetchingPlay = false;
+
+                fetchPlayBtn.innerHTML =
+                    '<i class="fas fa-download"></i> Fetch App Information';
+
+                updateFetchPlayButton();
+            }
+        }
+    }
+
+
+    fetchPlayBtn.addEventListener("click", fetchPlayStoreInformation);
+
+
+    // ============================================================
+    // FORM VALIDATION
+    // ============================================================
+
+    function validateField(item) {
+
+        const valid =
+            item.input.value.trim().length > 0;
+
+        item.message.classList.toggle("show", !valid);
+
+        item.group.classList.toggle("error", !valid);
+
+        return valid;
+    }
+
+
+    function validateAll() {
+
+        let allValid = true;
+
+        for (const item of validationElements) {
+
+            if (!validateField(item)) {
+                allValid = false;
+            }
+        }
+
+        return allValid;
+    }
+
+
+    validationElements.forEach(item => {
+
+        item.input.addEventListener("blur", () => {
+            validateField(item);
+        });
+
+        item.input.addEventListener("input", () => {
+
+            if (item.input.value.trim().length > 0) {
+
+                item.message.classList.remove("show");
+
+                item.group.classList.remove("error");
+            }
+        });
+    });
+
+
+    // ============================================================
+    // DRAG AND DROP
+    // ============================================================
+
+    function setupDrop(zone, handler) {
+
+        zone.addEventListener("dragover", function(event) {
+
+            event.preventDefault();
+
+            this.classList.add("dragover");
+        });
+
+        zone.addEventListener("dragleave", function() {
+
+            this.classList.remove("dragover");
+        });
+
+        zone.addEventListener("drop", function(event) {
+
+            event.preventDefault();
+
+            this.classList.remove("dragover");
+
+            const files = event.dataTransfer.files;
+
+            if (files && files.length > 0) {
+                handler(files);
+            }
+        });
+    }
+
+
+    setupDrop(logoZone, function(files) {
+
+        if (files.length > 0 && isImageFile(files[0])) {
+
+            handleLogoFile(files[0]);
+
+        } else {
+
+            showToast(
+                "Please drop an image file for the logo.",
+                "error"
+            );
+        }
+    });
+
+
+    setupDrop(screenshotZone, function(files) {
+
+        addScreenshotFiles(files);
+    });
+
+
+    setupDrop(fileZone, function(files) {
+
+        if (files.length > 0) {
+            handleAppFile(files[0]);
+        }
+    });
+
+
+    // ============================================================
+    // SUPABASE STORAGE UPLOAD
+    // ============================================================
+
+    async function uploadToSupabase(bucket, path, file) {
+
+        const { error } = await supabase.storage
+            .from(bucket)
+            .upload(path, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type || undefined
+            });
+
+        if (error) {
+            throw error;
+        }
+
+
+        const { data: publicData } = supabase.storage
+            .from(bucket)
+            .getPublicUrl(path);
+
+
+        if (!publicData || !publicData.publicUrl) {
+
+            await deleteFromSupabase(bucket, path);
+
+            throw new Error(
+                `Could not generate public URL for ${bucket}.`
+            );
+        }
+
+
+        return {
+            publicUrl: publicData.publicUrl,
+            path,
+            bucket
+        };
+    }
+
+
+    // ============================================================
+    // SUPABASE FILE CLEANUP
+    // ============================================================
+
+    async function deleteFromSupabase(bucket, path) {
+
+        try {
+
+            const { error } = await supabase.storage
+                .from(bucket)
+                .remove([path]);
+
+            if (error) {
+
+                console.warn(
+                    "Supabase cleanup failed:",
+                    bucket,
+                    path,
+                    error
+                );
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "Supabase cleanup exception:",
+                error
+            );
+        }
+    }
+
+
+    async function cleanupUploadedFiles(uploadedFiles) {
+
+        for (const file of uploadedFiles) {
+
+            await deleteFromSupabase(
+                file.bucket,
+                file.path
+            );
+        }
+    }
+
+
+    // ============================================================
+    // UNIQUE SUPABASE FILE PATHS
+    // ============================================================
+
+    function createStoragePath(uploadId, file, index = null) {
+
+        const safeName = getSafeFileName(file.name);
+
+        if (index !== null) {
+
+            return `${uploadId}/screenshot_${index}_${safeName}`;
+        }
+
+        return `${uploadId}/${safeName}`;
+    }
+
+
+    // ============================================================
+    // FIRESTORE DOCUMENT SIZE ESTIMATION
+    // ============================================================
+
+    function estimateDocumentSize(documentData) {
+
+        const serialized = JSON.stringify(documentData);
+
+        return new TextEncoder().encode(serialized).length;
+    }
+
+
+    // ============================================================
+    // SAVE APPLICATION TO store/HLkJZNcBt9XnAACciW2sZHNfmkS2
+    // ============================================================
+
+    async function saveAppToStorage1(appData, expectedUid) {
+
+        const authenticatedUser =
+            getCurrentAuthenticatedUser(expectedUid);
+
+        if (!authenticatedUser.uid) {
+
+            throw new Error(
+                "Authentication is required before saving."
+            );
+        }
+
+
+        return await runTransaction(
+            db,
+
+            async (transaction) => {
+
+                const transactionUser =
+                    getCurrentAuthenticatedUser(expectedUid);
+
+                if (
+                    transactionUser.uid !== authenticatedUser.uid
+                ) {
+
+                    throw new Error(
+                        "Authentication changed before the Firestore save."
+                    );
+                }
+
+
+                const snapshot = await transaction.get(
+                    STORAGE_DOCUMENT_REF
+                );
+
+                const existingData = snapshot.exists()
+                    ? snapshot.data()
+                    : {};
+
+
+                const appKey = getNextAppKey(existingData);
+
+
+                const candidateData = {
+
+                    ...existingData,
+
+                    [appKey]: {
+                        ...appData
+                    }
+                };
+
+
+                const estimatedSize =
+                    estimateDocumentSize(candidateData) + 2048;
+
+
+                if (
+                    estimatedSize > SAFE_DOCUMENT_SIZE_LIMIT
+                ) {
+
+                    throw new Error(
+                        "The Firestore document is too large for another app record. " +
+                        "The save was stopped to protect the existing records and remain " +
+                        "below Firestore's 1 MiB document limit."
+                    );
+                }
+
+
+                const finalAppData = {
+                    ...appData
+                };
+
+
+                transaction.set(
+                    STORAGE_DOCUMENT_REF,
+
+                    {
+                        [appKey]: finalAppData
+                    },
+
+                    {
+                        merge: true
+                    }
+                );
+
+
+                return {
+                    appKey
+                };
+
+            },
+
+            {
+                maxAttempts: 10
+            }
+        );
+    }
+
+
+    // ============================================================
+    // BUILD APPLICATION RECORD
+    // APK upload and Play Store link share the same base record.
+    // averageRating (Play Store, numeric) and stars (existing
+    // 5-element count array) are completely independent fields.
+    // ============================================================
+
+    function buildApplicationRecord(
+        logoUrl,
+        screenshotUrls,
+        appFileUrl,
+        mode = uploadMode
+    ) {
+
+        const isPlayStore = mode === "play_store";
+
+        const record = {
+
+            appName: appName.value.trim(),
+
+            packageName: packageName.value.trim(),
+
+            category: category.value.trim(),
+
+            // NEW FIRESTORE FILTER FIELD
+            // Optional field: always saved, even when empty.
+            filter: filter.value.trim(),
+
+            tags: parseCommaSeparated(tags.value),
+
+            description: description.value.trim(),
+
+            permissions: parseCommaSeparated(
+                permissions.value
+            ),
+
+            requiredOs: requiredOs.value.trim(),
+
+            version: version.value.trim(),
+
+            developer: developer.value.trim(),
+
+            releaseNotes: releaseNotes.value.trim(),
+
+            dataSafety: dataSafety.value.trim(),
+
+            logoUrl,
+
+            screenshotUrls,
+
+            // Play Store records have no APK, so this stays an empty
+            // string (never a dummy or Play Store URL).
+            appFileUrl: isPlayStore ? "" : appFileUrl,
+
+            appDataSize: isPlayStore
+                ? playDataSizeInput.value.trim()
+                : formatFileSize(appFile.size),
+
+            downloads: 0,
+
+            // Five rating levels:
+            // Index 0 = 1-star
+            // Index 1 = 2-star
+            // Index 2 = 3-star
+            // Index 3 = 4-star
+            // Index 4 = 5-star
+            stars: [0, 0, 0, 0, 0]
+        };
+
+        if (!isPlayStore) {
+
+            record.uploadType = "apk";
+
+            record.sourceType = "uploaded_apk";
+
+            return record;
+        }
+
+        const parsedPlay = parsePlayStoreInput(playInput.value);
+
+        const ratingText = averageRatingInput.value.trim();
+
+        const ratingNumber = ratingText === ""
+            ? null
+            : Number(ratingText);
+
+        record.uploadType = "play_store";
+
+        record.sourceType = "google_play";
+
+        record.playStoreUrl = parsedPlay
+            ? parsedPlay.playStoreUrl
+            : "";
+
+        record.averageRating = Number.isFinite(ratingNumber)
+            ? ratingNumber
+            : null;
+
+        return record;
+    }
+
+
+    // ============================================================
+    // MAIN UPLOAD PROCESS
+    // ============================================================
+
+    async function handleUpload() {
+
+        if (isUploading || uploadSucceeded) {
+            return;
+        }
+
+
+        // 1. Firebase authentication check.
+
+        let authenticatedUser;
+
+        try {
+
+            authenticatedUser = getCurrentAuthenticatedUser();
+
+        } catch (error) {
+
+            showToast(
+                "Authentication is required. Please sign in before uploading.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        // 2. Validate form.
+
+        if (!validateAll()) {
+
+            const firstError = document.querySelector(
+                ".form-group.error"
+            );
+
+            if (firstError) {
+
+                firstError.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+                firstError.querySelector(
+                    "input, textarea"
+                )?.focus();
+            }
+
+            return;
+        }
+
+
+        // 2b. Method-specific validation.
+
+        if (uploadMode === "play_store") {
+
+            if (!validatePlayInput()) {
+
+                playInputGroup.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+                showToast(
+                    "Enter a valid Google Play URL or package name.",
+                    "error"
+                );
+
+                return;
+            }
+
+            const ratingText = averageRatingInput.value.trim();
+
+            if (ratingText !== "") {
+
+                const ratingNumber = Number(ratingText);
+
+                if (
+                    !Number.isFinite(ratingNumber) ||
+                    ratingNumber < 0 ||
+                    ratingNumber > 5
+                ) {
+
+                    showToast(
+                        "Average rating must be a number between 0 and 5.",
+                        "error"
+                    );
+
+                    averageRatingInput.focus();
+
+                    return;
+                }
+            }
+        }
+
+
+        // 3. Logo validation.
+
+        if (!logoFile) {
+
+            showToast(
+                "Please upload an app logo.",
+                "error"
+            );
+
+            logoZone.style.borderColor = "#ff3b30";
+
+            window.setTimeout(() => {
+                logoZone.style.borderColor = "";
+            }, 2000);
+
+            return;
+        }
+
+
+        // 4. App file validation (APK method only).
+
+        if (uploadMode === "apk" && !appFile) {
+
+            showToast(
+                "Please upload the APK file.",
+                "error"
+            );
+
+            fileZone.style.borderColor = "#ff3b30";
+
+            window.setTimeout(() => {
+                fileZone.style.borderColor = "";
+            }, 2000);
+
+            return;
+        }
+
+
+        // 5. Screenshots are optional.
+
+        if (screenshotFiles.length === 0) {
+
+            const confirmed = window.confirm(
+                "No screenshots uploaded. Continue without screenshots?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+        }
+
+
+        // 6. Prevent duplicate uploads.
+
+        isUploading = true;
+
+        updateUploadButton();
+
+        setUploadProgress("Preparing upload...");
+
+
+        const uploadId = createUniqueId();
+
+        const uploadedFiles = [];
+
+        let firestoreSaved = false;
+
+        // Remember which method this upload was started with.
+        const modeAtStart = uploadMode;
+
+
+        try {
+
+            getCurrentAuthenticatedUser(
+                authenticatedUser.uid
+            );
+
+
+            // ----------------------------------------------------
+            // 7. UPLOAD LOGO TO logo BUCKET
+            // ----------------------------------------------------
+
+            setUploadProgress("Uploading logo...");
+
+            const logoPath = createStoragePath(
+                uploadId,
+                logoFile
+            );
+
+            const logoResult = await uploadToSupabase(
+                BUCKET_LOGO,
+                logoPath,
+                logoFile
+            );
+
+            uploadedFiles.push({
+                bucket: BUCKET_LOGO,
+                path: logoResult.path
+            });
+
+            const logoUrl = logoResult.publicUrl;
+
+
+            // ----------------------------------------------------
+            // 8. UPLOAD APK FILE TO apk BUCKET (APK method only)
+            // ----------------------------------------------------
+
+            let appFileUrl = "";
+
+            if (modeAtStart === "apk") {
+
+                setUploadProgress("Uploading APK file...");
+
+                const appFilePath = createStoragePath(
+                    uploadId,
+                    appFile
+                );
+
+                const appFileResult = await uploadToSupabase(
+                    BUCKET_APP_FILE,
+                    appFilePath,
+                    appFile
+                );
+
+                uploadedFiles.push({
+                    bucket: BUCKET_APP_FILE,
+                    path: appFileResult.path
+                });
+
+                appFileUrl = appFileResult.publicUrl;
+            }
+
+
+            // ----------------------------------------------------
+            // 9. UPLOAD SCREENSHOTS TO picture BUCKET
+            // ----------------------------------------------------
+
+            setUploadProgress("Uploading screenshots...");
+
+            const screenshotUrls = [];
+
+            for (
+                let index = 0;
+                index < screenshotFiles.length;
+                index++
+            ) {
+
+                setUploadProgress(
+                    `Uploading screenshots (${index + 1}/${screenshotFiles.length})...`
+                );
+
+                const screenshot = screenshotFiles[index];
+
+                const screenshotPath = createStoragePath(
+                    uploadId,
+                    screenshot,
+                    index + 1
+                );
+
+                const screenshotResult = await uploadToSupabase(
+                    BUCKET_SCREENSHOT,
+                    screenshotPath,
+                    screenshot
+                );
+
+                uploadedFiles.push({
+                    bucket: BUCKET_SCREENSHOT,
+                    path: screenshotResult.path
+                });
+
+                screenshotUrls.push(
+                    screenshotResult.publicUrl
+                );
+            }
+
+
+            // ----------------------------------------------------
+            // 10. VERIFY AUTHENTICATED USER AGAIN
+            // ----------------------------------------------------
+
+            const userBeforeSave =
+                getCurrentAuthenticatedUser(
+                    authenticatedUser.uid
+                );
+
+
+            const finalData = buildApplicationRecord(
+                logoUrl,
+                screenshotUrls,
+                appFileUrl,
+                modeAtStart
+            );
+
+
+            // ----------------------------------------------------
+            // 11. SAVE TO FIRESTORE
+            // ----------------------------------------------------
+
+            setUploadProgress("Saving to Firestore...");
+
+            const savedResult = await saveAppToStorage1(
+                finalData,
+                userBeforeSave.uid
+            );
+
+
+            firestoreSaved = true;
+
+
+            // ----------------------------------------------------
+            // 12. SUCCESS
+            // ----------------------------------------------------
+
+            uploadSucceeded = true;
+
+            console.log(
+                "Application successfully saved:",
+                savedResult.appKey
+            );
+
+            console.log(
+                "Firestore document:",
+                "store/HLkJZNcBt9XnAACciW2sZHNfmkS2"
+            );
+
+            console.log(
+                "Saved application filter:",
+                finalData.filter
+            );
+
+            console.log(
+                "Saved application upload type:",
+                finalData.uploadType
+            );
+
+            showToast(
+                `App uploaded successfully! Saved as ${savedResult.appKey}.`,
+                "success",
+                1500
+            );
+
+
+            // ----------------------------------------------------
+            // 13. REDIRECT
+            // ----------------------------------------------------
+
+            window.setTimeout(() => {
+
+                window.location.replace("index.html");
+
+            }, 1500);
+
+
+        } catch (error) {
+
+            console.error(
+                "Application upload failed:",
+                error
+            );
+
+
+            // ----------------------------------------------------
+            // 14. CLEANUP
+            // ----------------------------------------------------
+
+            if (!firestoreSaved) {
+
+                await cleanupUploadedFiles(
+                    uploadedFiles
+                );
+            }
+
+
+            let errorMessage =
+                error && error.message
+                    ? error.message
+                    : "Upload failed. Please try again.";
+
+
+            if (
+                error &&
+                (
+                    error.code === "permission-denied" ||
+                    error.code === "unauthenticated"
+                )
+            ) {
+
+                errorMessage =
+                    "Authentication or Firestore permission was denied. " +
+                    "Please check your signed-in account and Firestore security rules.";
+            }
+
+
+            showToast(
+                errorMessage,
+                "error",
+                7000
+            );
+
+
+        } finally {
+
+            isUploading = false;
+
+            if (!firestoreSaved) {
+                updateUploadButton();
+            }
+        }
+    }
+
+
+    // ============================================================
+    // UPLOAD BUTTON
+    // ============================================================
+
+    uploadBtn.addEventListener(
+        "click",
+        handleUpload
+    );
+
+
+    // ============================================================
+    // BACK BUTTON
+    // ============================================================
+
+    document
+        .querySelector(".header-back")
+        .addEventListener("click", function() {
+
+            window.location.href = "index.html";
+        });
+
+
+    // ============================================================
+    // KEYBOARD NAVIGATION
+    // ============================================================
+
+    const keyboardInputs = [
+
+        appName,
+        packageName,
+        category,
+
+        // NEW FILTER INPUT IN KEYBOARD NAVIGATION
+        filter,
+
+        tags,
+        description,
+        permissions,
+        requiredOs,
+        version,
+        developer,
+        releaseNotes,
+        dataSafety
+    ];
+
+
+    keyboardInputs.forEach((input, index) => {
+
+        input.addEventListener("keydown", function(event) {
+
+            if (
+                event.key === "Enter" &&
+                this.tagName !== "TEXTAREA"
+            ) {
+
+                event.preventDefault();
+
+                const nextInput = keyboardInputs[index + 1];
+
+                if (nextInput) {
+
+                    nextInput.focus();
+
+                } else {
+
+                    uploadBtn.focus();
+                }
+            }
+        });
+    });
+
+
+    // ============================================================
+    // FIREBASE AUTHENTICATION STATE OBSERVER
+    // ============================================================
+
+    onAuthStateChanged(
+
+        auth,
+
+        (user) => {
+
+            authChecked = true;
+
+            if (user) {
+
+                currentUser = user;
+
+                updateUploadButton();
+
+                updateFetchPlayButton();
+
+                console.log(
+                    "Authenticated user:",
+                    user.uid
+                );
+
+            } else {
+
+                currentUser = null;
+
+                updateUploadButton();
+
+                updateFetchPlayButton();
+
+                showToast(
+                    "Authentication required. Please sign in to upload an app.",
+                    "error",
+                    6000
+                );
+
+                console.log(
+                    "No authenticated user. Upload is disabled."
+                );
+            }
+        },
+
+
+        (error) => {
+
+            console.error(
+                "Firebase authentication state error:",
+                error
+            );
+
+            authChecked = true;
+
+            currentUser = null;
+
+            updateUploadButton();
+
+            updateFetchPlayButton();
+
+            showToast(
+                "Authentication could not be verified. Upload is disabled. Please check your connection or sign-in status.",
+                "error",
+                7000
+            );
+        }
+    );
+
+
+    // ============================================================
+    // INITIAL PAGE STATE
+    // ============================================================
+
+    uploadBtn.disabled = true;
+
+    setUploadMode("apk");
+
+    console.log(
+        "App Upload System initialized."
+    );
+
+    console.log(
+        "Only permitted Firestore document: store/HLkJZNcBt9XnAACciW2sZHNfmkS2"
+    );
+
+    console.log(
+        "Application records use timestamp_random keys."
+    );
+
+    console.log(
+        "Application key format: UNIX_TIMESTAMP_8_RANDOM_CHARACTERS"
+    );
+
+    console.log(
+        "Supabase buckets:",
+        BUCKET_APP_FILE,
+        BUCKET_LOGO,
+        BUCKET_SCREENSHOT
+    );
+
+    console.log(
+        "Supabase Project:",
+        SUPABASE_URL
+    );
+
+    console.log(
+        "Firebase Authentication protection enabled."
+    );
+
+    console.log(
+        "Automatic login-page navigation is disabled."
+    );
+
+    console.log(
+        "Timestamp-based unique application key allocation enabled."
+    );
+
+    console.log(
+        "Firestore document size protection enabled."
+    );
+
+    console.log(
+        "Optional Filter field and Firestore storage enabled."
+    );
+
+    console.log(
+        "Upload methods enabled: APK Upload, Play Store Link."
+    );
+
+    console.log(
+        "Backend API URL:",
+        BACKEND_API_URL
+    );
+
+</script>
+
+</body>
+</html>

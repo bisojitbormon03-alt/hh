@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+<title>Play Store Link — Add App</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:16px;-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:#fff;color:#1c1c1e;padding:0 0 100px;margin:0;min-height:100vh;
+  }
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-track{background:#f5f5f7}
+  ::-webkit-scrollbar-thumb{background:#c6c6c8;border-radius:8px}
+
+  .page-header{
+    position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);
+    border-bottom:1px solid #e5e5ea;padding:12px 16px;display:flex;align-items:center;
+    justify-content:space-between;min-height:56px;backdrop-filter:blur(2px);
+  }
+  .header-back{
+    display:flex;align-items:center;justify-content:center;width:44px;height:44px;
+    border:none;background:transparent;color:#007aff;font-size:22px;cursor:pointer;
+    border-radius:50%;transition:background .15s;flex-shrink:0;
+  }
+  .header-back:active{background:rgba(0,122,255,.1)}
+  .header-title{font-size:18px;font-weight:600;letter-spacing:-.3px;flex:1;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 8px}
+  .header-spacer{width:44px;flex-shrink:0}
+
+  .app-container{max-width:480px;margin:0 auto;padding:16px 18px 24px}
+  .form-section{margin-bottom:28px}
+  .section-title{font-size:16px;font-weight:600;margin-bottom:16px;letter-spacing:-.2px}
+
+  .form-group{margin-bottom:18px}
+  .form-label{display:block;font-size:14px;font-weight:500;margin-bottom:5px;letter-spacing:-.1px}
+  .required-ast{color:#ff3b30;margin-left:2px}
+
+  .form-input{
+    width:100%;font-size:16px;font-family:inherit;padding:12px 14px;
+    border:1.5px solid #d1d1d6;border-radius:10px;background:#fff;color:#1c1c1e;
+    transition:border-color .2s,box-shadow .2s;outline:none;
+  }
+  .form-input:focus{border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.15)}
+  .form-input::placeholder{color:#8e8e93;font-weight:400}
+  .form-input[readonly]{background:#f2f2f7;color:#636366}
+  .form-input.error{border-color:#ff3b30}
+
+  .validation-msg{
+    font-size:13px;color:#ff3b30;margin-top:4px;display:none;align-items:center;gap:4px;
+  }
+  .validation-msg.show{display:flex}
+  .validation-msg i{font-size:14px}
+  .hint-msg{font-size:12px;color:#8e8e93;margin-top:4px;line-height:1.4}
+
+  .fetch-row{display:flex;gap:8px;margin-top:8px}
+  .btn-secondary{
+    padding:10px 16px;background:#007aff;color:#fff;border:none;border-radius:10px;
+    font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+    display:inline-flex;align-items:center;gap:8px;transition:background .15s;
+    white-space:nowrap;min-height:40px;
+  }
+  .btn-secondary:active{background:#0066d9}
+  .btn-secondary:disabled{opacity:.5;cursor:not-allowed}
+
+  .logo-preview-wrap{
+    display:none;margin-top:12px;align-items:center;gap:14px;padding:12px;
+    background:#f8f8fa;border:1px solid #e5e5ea;border-radius:10px;
+  }
+  .logo-preview-wrap.show{display:flex}
+  .logo-preview-img{
+    width:64px;height:64px;border-radius:12px;object-fit:cover;background:#fff;
+    border:1px solid #e5e5ea;flex-shrink:0;
+  }
+  .logo-preview-info{flex:1;min-width:0;font-size:13px;color:#8e8e93;word-break:break-all}
+
+  .bottom-action{
+    position:fixed;bottom:0;left:0;right:0;background:#fff;padding:14px 18px 18px;
+    border-top:1px solid #e5e5ea;box-shadow:0 -4px 16px rgba(0,0,0,.04);z-index:200;
+    max-width:480px;margin:0 auto;
+  }
+  .btn-primary{
+    width:100%;padding:16px;font-size:17px;font-weight:600;font-family:inherit;
+    color:#fff;background:#007aff;border:none;border-radius:12px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+    transition:background .2s,transform .1s,opacity .2s;
+  }
+  .btn-primary:active{background:#0066d9;transform:scale(.98)}
+  .btn-primary:disabled{opacity:.5;transform:none;pointer-events:none}
+
+  .toast-container{
+    position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999;
+    max-width:420px;width:90%;pointer-events:none;
+  }
+  .toast{
+    background:rgba(28,28,30,.92);color:#fff;padding:14px 20px;border-radius:12px;
+    font-size:15px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.2);margin-bottom:10px;
+    pointer-events:auto;display:flex;align-items:center;gap:12px;
+    animation:slideDown .3s ease-out;backdrop-filter:blur(8px);
+  }
+  .toast.error{background:rgba(255,59,48,.92)}
+  .toast.success{background:rgba(52,199,89,.92)}
+  .toast .toast-icon{font-size:20px;flex-shrink:0}
+  .toast .toast-msg{flex:1;overflow-wrap:anywhere}
+  .toast .toast-close{background:none;border:none;color:rgba(255,255,255,.6);
+    font-size:18px;cursor:pointer;padding:4px 8px}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+
+  @media(max-width:420px){
+    .app-container{padding:12px 14px 20px}
+    .form-input{font-size:15px;padding:11px 12px}
+    .bottom-action{padding:12px 14px 16px}
+    .btn-primary{padding:14px;font-size:16px}
+  }
+</style>
+</head>
+
+<body>
+
+<header class="page-header" role="banner">
+  <button class="header-back" aria-label="Go back" type="button" id="backBtn">
+    <i class="fas fa-chevron-left"></i>
+  </button>
+  <span class="header-title">Play Store Link</span>
+  <span class="header-spacer"></span>
+</header>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<main class="app-container" role="main">
+  <section class="form-section" aria-label="Play Store App Information">
+    <h2 class="section-title">Play Store Information</h2>
+
+    <div class="form-group">
+      <label class="form-label" for="playStoreUrl">
+        Play Store Link <span class="required-ast">*</span>
+      </label>
+      <input class="form-input" id="playStoreUrl" type="url"
+             placeholder="https://play.google.com/store/apps/details?id=com.example.app"
+             autocomplete="off" spellcheck="false" />
+      <div class="fetch-row">
+        <button class="btn-secondary" id="fetchBtn" type="button">
+          <i class="fas fa-download"></i> Fetch Information
+        </button>
+      </div>
+      <div class="validation-msg" id="val-url">
+        <i class="fas fa-exclamation-circle"></i> <span>Enter a valid Google Play Store app URL.</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="packageName">Package Name</label>
+      <input class="form-input" id="packageName" type="text" readonly
+             placeholder="Auto-extracted from URL" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="appName">
+        App Name <span class="required-ast">*</span>
+      </label>
+      <input class="form-input" id="appName" type="text" placeholder="Enter app name"
+             maxlength="120" autocomplete="off" />
+      <div class="validation-msg" id="val-appName">
+        <i class="fas fa-exclamation-circle"></i> <span>App name is required.</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="category">
+        Category <span class="required-ast">*</span>
+      </label>
+      <input class="form-input" id="category" type="text" placeholder="Enter category"
+             maxlength="80" autocomplete="off" />
+      <div class="validation-msg" id="val-category">
+        <i class="fas fa-exclamation-circle"></i> <span>Category is required.</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="filter">Filter</label>
+      <input class="form-input" id="filter" type="text" placeholder="Enter filter"
+             maxlength="80" autocomplete="off" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="logoUrl">
+        App Logo URL <span class="required-ast">*</span>
+      </label>
+      <input class="form-input" id="logoUrl" type="url" placeholder="https://..."
+             autocomplete="off" spellcheck="false" />
+      <div class="validation-msg" id="val-logo">
+        <i class="fas fa-exclamation-circle"></i> <span>Please enter a valid logo URL.</span>
+      </div>
+      <div class="logo-preview-wrap" id="logoPreviewWrap">
+        <img class="logo-preview-img" id="logoPreviewImg" alt="Logo preview" />
+        <div class="logo-preview-info" id="logoPreviewInfo">Logo preview</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="appDataSize">
+        App Data Size <span class="required-ast">*</span>
+      </label>
+      <input class="form-input" id="appDataSize" type="text"
+             placeholder="e.g. 45 MB, 120 MB, 1.2 GB" maxlength="30" autocomplete="off" />
+      <div class="validation-msg" id="val-size">
+        <i class="fas fa-exclamation-circle"></i> <span>Enter a valid size like "45 MB" or "1.2 GB".</span>
+      </div>
+      <div class="hint-msg">Format: number followed by B, KB, MB, GB or TB.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="stars">
+        Average Rating <span class="required-ast">*</span>
+      </label>
+      <input class="form-input" id="stars" type="number" step="0.01" min="0" max="5"
+             placeholder="e.g. 4.5" autocomplete="off" />
+      <div class="validation-msg" id="val-stars">
+        <i class="fas fa-exclamation-circle"></i> <span>Rating must be between 0 and 5 (max 2 decimals).</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom-action">
+    <button class="btn-primary" id="addAppBtn" type="button" disabled>
+      <i class="fas fa-plus-circle" style="font-size:18px;"></i> Add App
+    </button>
+  </div>
+</main>
+
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js"
+  }
+}
+</script>
+
+<script type="module">
+// ============================================================
+// FIREBASE IMPORTS
+// ============================================================
+import { initializeApp } from "firebase/app";
+import { getFirestore, doc, runTransaction } from "firebase/firestore";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+
+// ============================================================
+// FIREBASE CONFIGURATION (identical to existing app)
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDX4L1S3pZtFAoY28HDhCwv8Jp0BMrddb4",
+  authDomain: "app-deta-9107e.firebaseapp.com",
+  projectId: "app-deta-9107e",
+  messagingSenderId: "296341180391",
+  appId: "1:296341180391:web:53d645aa7354bda9eb3742",
+  measurementId: "G-YWPWVDGKK3"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+const auth = getAuth(firebaseApp);
+
+// ============================================================
+// BACKEND METADATA ENDPOINT
+// ------------------------------------------------------------
+// Same-origin:  "/api/playstore-metadata"
+// Cross-origin: "https://your-backend.com/api/playstore-metadata"
+// ============================================================
+const METADATA_API_URL = "/api/playstore-metadata";
+
+// ============================================================
+// FIRESTORE DOCUMENT REFERENCE (identical to existing app)
+// ============================================================
+const STORAGE_DOCUMENT_REF = doc(db, "store", "HLkJZNcBt9XnAACciW2sZHNfmkS2");
+const SAFE_DOCUMENT_SIZE_LIMIT = 900 * 1024;
+
+// ============================================================
+// DOM REFERENCES
+// ============================================================
+const playStoreUrl = document.getElementById("playStoreUrl");
+const packageName = document.getElementById("packageName");
+const appName = document.getElementById("appName");
+const category = document.getElementById("category");
+const filterInput = document.getElementById("filter");
+const logoUrl = document.getElementById("logoUrl");
+const logoPreviewWrap = document.getElementById("logoPreviewWrap");
+const logoPreviewImg = document.getElementById("logoPreviewImg");
+const logoPreviewInfo = document.getElementById("logoPreviewInfo");
+const appDataSize = document.getElementById("appDataSize");
+const stars = document.getElementById("stars");
+const fetchBtn = document.getElementById("fetchBtn");
+const addAppBtn = document.getElementById("addAppBtn");
+const toastContainer = document.getElementById("toastContainer");
+
+const valUrl = document.getElementById("val-url");
+const valAppName = document.getElementById("val-appName");
+const valCategory = document.getElementById("val-category");
+const valLogo = document.getElementById("val-logo");
+const valSize = document.getElementById("val-size");
+const valStars = document.getElementById("val-stars");
+
+// ============================================================
+// STATE
+// ============================================================
+let authChecked = false;
+let currentUser = null;
+let isFetching = false;
+let isSaving = false;
+let saveSucceeded = false;
+
+// ============================================================
+// CONSTANTS
+// ============================================================
+const PLAY_STORE_URL_REGEX =
+  /^https?:\/\/play\.google\.com\/store\/apps\/details\?id=([a-zA-Z0-9._]+)/;
+const PACKAGE_NAME_REGEX = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
+const APP_DATA_SIZE_REGEX = /^\s*\d+(\.\d+)?\s*(B|KB|MB|GB|TB|bytes?)\s*$/i;
+const STARS_REGEX = /^\d+(\.\d{1,2})?$/;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function showToast(message, type = "info", duration = 5000) {
+  const iconMap = { info: "fa-info-circle", success: "fa-check-circle", error: "fa-exclamation-circle" };
+  const toast = document.createElement("div");
+  toast.className = `toast ${type === "success" || type === "error" ? type : ""}`;
+  const icon = document.createElement("i");
+  icon.className = `fas ${iconMap[type] || iconMap.info} toast-icon`;
+  const text = document.createElement("span");
+  text.className = "toast-msg";
+  text.textContent = String(message);
+  const closeButton = document.createElement("button");
+  closeButton.className = "toast-close";
+  closeButton.type = "button";
+  closeButton.setAttribute("aria-label", "Dismiss");
+  closeButton.textContent = "×";
+  closeButton.addEventListener("click", () => toast.remove());
+  toast.append(icon, text, closeButton);
+  toastContainer.appendChild(toast);
+  if (duration > 0) {
+    window.setTimeout(() => { if (toast.parentNode) toast.remove(); }, duration);
+  }
+}
+
+function extractPackageName(url) {
+  if (typeof url !== "string") return null;
+  const match = url.trim().match(PLAY_STORE_URL_REGEX);
+  if (!match) return null;
+  const pkg = match[1];
+  if (!PACKAGE_NAME_REGEX.test(pkg)) return null;
+  if (pkg.length > 200) return null;
+  return pkg;
+}
+
+function isValidHttpUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch { return false; }
+}
+
+function isValidStars(value) {
+  const trimmed = String(value).trim();
+  if (!STARS_REGEX.test(trimmed)) return false;
+  const num = parseFloat(trimmed);
+  if (isNaN(num) || num < 0 || num > 5) return false;
+  return true;
+}
+
+function isValidAppDataSize(value) {
+  return APP_DATA_SIZE_REGEX.test(String(value).trim());
+}
+
+function setError(el, show, message) {
+  if (!el) return;
+  el.classList.toggle("show", !!show);
+  if (message) {
+    const span = el.querySelector("span");
+    if (span) span.textContent = message;
+  }
+}
+
+function getCurrentAuthenticatedUser(expectedUid = null) {
+  const user = auth.currentUser;
+  if (!user || !user.uid) {
+    throw new Error("Authentication is required. Please sign in before saving.");
+  }
+  if (expectedUid && user.uid !== expectedUid) {
+    throw new Error("The authenticated account changed during save. Please try again.");
+  }
+  return user;
+}
+
+// ============================================================
+// UNIQUE KEY GENERATOR (same format as existing app)
+// ============================================================
+function generateRandomCharacters(length = 8) {
+  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const randomValues = new Uint8Array(length);
+  window.crypto.getRandomValues(randomValues);
+  let result = "";
+  for (let i = 0; i < length; i++) {
+    result += characters[randomValues[i] % characters.length];
+  }
+  return result;
+}
+
+function getNextAppKey(existingData) {
+  const existingKeys = existingData || {};
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const timestamp = Date.now();
+    const randomCharacters = generateRandomCharacters(8);
+    const appKey = `${timestamp}_${randomCharacters}`;
+    if (!Object.prototype.hasOwnProperty.call(existingKeys, appKey)) return appKey;
+  }
+  throw new Error("Could not generate a unique app key. Please try again.");
+}
+
+function estimateDocumentSize(documentData) {
+  const serialized = JSON.stringify(documentData);
+  return new TextEncoder().encode(serialized).length;
+}
+
+// ============================================================
+// LOGO PREVIEW
+// ============================================================
+let logoPreviewTimer = null;
+function updateLogoPreview() {
+  clearTimeout(logoPreviewTimer);
+  logoPreviewTimer = setTimeout(() => {
+    const value = logoUrl.value.trim();
+    if (!value || !isValidHttpUrl(value)) {
+      logoPreviewWrap.classList.remove("show");
+      return;
+    }
+    logoPreviewInfo.textContent = "Loading preview...";
+    logoPreviewWrap.classList.add("show");
+    logoPreviewImg.onerror = () => {
+      logoPreviewInfo.textContent = "⚠️ Image could not be loaded. Check the URL.";
+      logoPreviewImg.src = "";
+    };
+    logoPreviewImg.onload = () => {
+      logoPreviewInfo.textContent = "Logo loaded successfully.";
+    };
+    logoPreviewImg.src = value;
+  }, 400);
+}
+logoUrl.addEventListener("input", updateLogoPreview);
+
+// ============================================================
+// URL INPUT — package name auto-extract
+// ============================================================
+playStoreUrl.addEventListener("input", () => {
+  const url = playStoreUrl.value.trim();
+  const pkg = extractPackageName(url);
+  packageName.value = pkg || "";
+  if (url.length > 0 && !pkg) {
+    setError(valUrl, true, "Invalid Google Play Store URL. Example: https://play.google.com/store/apps/details?id=com.example.app");
+  } else {
+    setError(valUrl, false);
+  }
+  updateSubmitButton();
+});
+
+// ============================================================
+// FETCH METADATA
+// ============================================================
+async function fetchPlayStoreMetadata() {
+  if (isFetching) return;
+
+  const url = playStoreUrl.value.trim();
+  if (!url) {
+    showToast("Please enter a Play Store URL first.", "error");
+    playStoreUrl.focus();
+    return;
+  }
+  if (!extractPackageName(url)) {
+    showToast("Invalid Google Play Store URL.", "error");
+    setError(valUrl, true);
+    return;
+  }
+
+  isFetching = true;
+  fetchBtn.disabled = true;
+  const originalHtml = fetchBtn.innerHTML;
+  fetchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+
+  try {
+    const response = await fetch(
+      `${METADATA_API_URL}?url=${encodeURIComponent(url)}`,
+      { method: "GET", headers: { "Accept": "application/json" } }
+    );
+
+    let data = null;
+    try { data = await response.json(); } catch { /* ignore */ }
+
+    if (!response.ok) {
+      const msg = (data && data.error) ? data.error : `Metadata service returned ${response.status}.`;
+      throw new Error(msg);
+    }
+    if (!data || typeof data !== "object") {
+      throw new Error("Metadata service returned an invalid response.");
+    }
+
+    let filledCount = 0;
+
+    if (data.appName && typeof data.appName === "string" && data.appName.trim()) {
+      appName.value = data.appName.trim();
+      filledCount++;
+    } else {
+      appName.value = appName.value; // leave as-is
+    }
+
+    if (data.category && typeof data.category === "string" && data.category.trim()) {
+      category.value = data.category.trim();
+      filledCount++;
+    }
+
+    if (data.logoUrl && typeof data.logoUrl === "string" && isValidHttpUrl(data.logoUrl)) {
+      logoUrl.value = data.logoUrl.trim();
+      updateLogoPreview();
+      filledCount++;
+    }
+
+    if (data.packageName && typeof data.packageName === "string") {
+      packageName.value = data.packageName;
+    }
+
+    if (filledCount > 0) {
+      showToast(`Fetched ${filledCount} field(s) from Google Play Store.`, "success", 3500);
+    } else {
+      showToast("No data could be retrieved. Please enter details manually.", "error", 5000);
+    }
+
+    if (!appName.value.trim()) {
+      showToast("App name could not be retrieved. Please enter manually.", "error", 4000);
+    }
+    if (!category.value.trim()) {
+      showToast("Category could not be retrieved. Please enter manually.", "error", 4000);
+    }
+    if (!logoUrl.value.trim()) {
+      showToast("Logo URL could not be retrieved. Please enter manually.", "error", 4000);
+    }
+
+  } catch (err) {
+    console.error("Metadata fetch failed:", err);
+    showToast(err.message || "Could not fetch metadata. Please enter details manually.", "error", 6000);
+  } finally {
+    isFetching = false;
+    fetchBtn.disabled = false;
+    fetchBtn.innerHTML = originalHtml;
+    updateSubmitButton();
+  }
+}
+
+fetchBtn.addEventListener("click", fetchPlayStoreMetadata);
+
+// ============================================================
+// FORM VALIDATION (on blur — shows errors, doesn't block)
+// ============================================================
+appName.addEventListener("blur", () => {
+  setError(valAppName, !appName.value.trim());
+  updateSubmitButton();
+});
+category.addEventListener("blur", () => {
+  setError(valCategory, !category.value.trim());
+  updateSubmitButton();
+});
+logoUrl.addEventListener("blur", () => {
+  const v = logoUrl.value.trim();
+  setError(valLogo, !v || !isValidHttpUrl(v));
+  updateSubmitButton();
+});
+appDataSize.addEventListener("blur", () => {
+  const v = appDataSize.value.trim();
+  setError(valSize, !v || !isValidAppDataSize(v));
+  updateSubmitButton();
+});
+stars.addEventListener("blur", () => {
+  const v = stars.value.trim();
+  setError(valStars, !v || !isValidStars(v));
+  updateSubmitButton();
+});
+
+// Live updates for button
+[appName, category, logoUrl, appDataSize, stars, filterInput].forEach(el => {
+  el.addEventListener("input", updateSubmitButton);
+});
+
+// ============================================================
+// SUBMIT BUTTON STATE
+// ============================================================
+function isFormReady() {
+  if (!authChecked || !currentUser || !auth.currentUser) return false;
+  if (isSaving || saveSucceeded || isFetching) return false;
+
+  if (!extractPackageName(playStoreUrl.value)) return false;
+  if (!appName.value.trim()) return false;
+  if (!category.value.trim()) return false;
+  if (!isValidHttpUrl(logoUrl.value.trim())) return false;
+  if (!isValidAppDataSize(appDataSize.value.trim())) return false;
+  if (!isValidStars(stars.value.trim())) return false;
+  return true;
+}
+
+function updateSubmitButton() {
+  const canSubmit = isFormReady();
+  addAppBtn.disabled = !canSubmit;
+  if (isSaving) return;
+  addAppBtn.innerHTML = '<i class="fas fa-plus-circle" style="font-size:18px;"></i> Add App';
+}
+
+// ============================================================
+// SAVE TO FIRESTORE (transaction + duplicate check)
+// ============================================================
+async function savePlayStoreApp(appData, expectedUid) {
+  const authenticatedUser = getCurrentAuthenticatedUser(expectedUid);
+  if (!authenticatedUser.uid) throw new Error("Authentication required.");
+
+  return await runTransaction(
+    db,
+    async (transaction) => {
+      const transactionUser = getCurrentAuthenticatedUser(expectedUid);
+      if (transactionUser.uid !== authenticatedUser.uid) {
+        throw new Error("Authentication changed before the Firestore save.");
+      }
+
+      const snapshot = await transaction.get(STORAGE_DOCUMENT_REF);
+      const existingData = snapshot.exists() ? snapshot.data() : {};
+
+      // Duplicate packageName check
+      for (const key of Object.keys(existingData)) {
+        const rec = existingData[key];
+        if (rec && typeof rec === "object" && rec.packageName === appData.packageName) {
+          throw new Error(
+            `An app with package name "${appData.packageName}" already exists in the store.`
+          );
+        }
+      }
+
+      const appKey = getNextAppKey(existingData);
+
+      const candidateData = { ...existingData, [appKey]: { ...appData } };
+      const estimatedSize = estimateDocumentSize(candidateData) + 2048;
+
+      if (estimatedSize > SAFE_DOCUMENT_SIZE_LIMIT) {
+        throw new Error(
+          "The Firestore document is too large for another app record. " +
+          "Save stopped to protect existing records (Firestore 1 MiB limit)."
+        );
+      }
+
+      transaction.set(
+        STORAGE_DOCUMENT_REF,
+        { [appKey]: appData },
+        { merge: true }
+      );
+
+      return { appKey };
+    },
+    { maxAttempts: 10 }
+  );
+}
+
+// ============================================================
+// ADD APP HANDLER
+// ============================================================
+async function handleAddApp() {
+  if (isSaving || saveSucceeded) return;
+
+  let authenticatedUser;
+  try {
+    authenticatedUser = getCurrentAuthenticatedUser();
+  } catch {
+    showToast("Authentication is required. Please sign in before adding an app.", "error");
+    return;
+  }
+
+  // Full validation
+  const url = playStoreUrl.value.trim();
+  const pkg = extractPackageName(url);
+  if (!pkg) {
+    setError(valUrl, true);
+    playStoreUrl.scrollIntoView({ behavior: "smooth", block: "center" });
+    playStoreUrl.focus();
+    showToast("Please enter a valid Google Play Store URL.", "error");
+    return;
+  }
+  if (!appName.value.trim()) {
+    setError(valAppName, true);
+    appName.scrollIntoView({ behavior: "smooth", block: "center" });
+    appName.focus();
+    return;
+  }
+  if (!category.value.trim()) {
+    setError(valCategory, true);
+    category.scrollIntoView({ behavior: "smooth", block: "center" });
+    category.focus();
+    return;
+  }
+  if (!isValidHttpUrl(logoUrl.value.trim())) {
+    setError(valLogo, true);
+    logoUrl.scrollIntoView({ behavior: "smooth", block: "center" });
+    logoUrl.focus();
+    return;
+  }
+  if (!isValidAppDataSize(appDataSize.value.trim())) {
+    setError(valSize, true);
+    appDataSize.scrollIntoView({ behavior: "smooth", block: "center" });
+    appDataSize.focus();
+    return;
+  }
+  if (!isValidStars(stars.value.trim())) {
+    setError(valStars, true);
+    stars.scrollIntoView({ behavior: "smooth", block: "center" });
+    stars.focus();
+    return;
+  }
+
+  // Build record — stars as NUMBER, appDataSize as STRING
+  const finalData = {
+    appName: appName.value.trim(),
+    packageName: pkg,
+    category: category.value.trim(),
+    filter: filterInput.value.trim(),
+    logoUrl: logoUrl.value.trim(),
+    appDataSize: appDataSize.value.trim(),
+    stars: parseFloat(stars.value.trim()),
+    playStoreUrl: url
+  };
+
+  isSaving = true;
+  addAppBtn.disabled = true;
+  addAppBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+  try {
+    getCurrentAuthenticatedUser(authenticatedUser.uid);
+    const saved = await savePlayStoreApp(finalData, authenticatedUser.uid);
+
+    saveSucceeded = true;
+    console.log("Play Store app saved:", saved.appKey, finalData);
+
+    showToast(`App added successfully! Key: ${saved.appKey}`, "success", 2000);
+    addAppBtn.innerHTML = '<i class="fas fa-check-circle"></i> Saved';
+
+    window.setTimeout(() => {
+      window.location.replace("index.html");
+    }, 1800);
+
+  } catch (err) {
+    console.error("Save failed:", err);
+    let msg = err && err.message ? err.message : "Save failed. Please try again.";
+    if (err && (err.code === "permission-denied" || err.code === "unauthenticated")) {
+      msg = "Authentication or Firestore permission denied. Please verify your sign-in and security rules.";
+    }
+    showToast(msg, "error", 7000);
+    isSaving = false;
+    addAppBtn.disabled = false;
+    addAppBtn.innerHTML = '<i class="fas fa-plus-circle" style="font-size:18px;"></i> Add App';
+    updateSubmitButton();
+  }
+}
+
+addAppBtn.addEventListener("click", handleAddApp);
+
+// ============================================================
+// BACK BUTTON
+// ============================================================
+document.getElementById("backBtn").addEventListener("click", () => {
+  window.location.href = "upload-method.html";
+});
+
+// ============================================================
+// ENTER-KEY NAVIGATION
+// ============================================================
+const keyboardInputs = [playStoreUrl, appName, category, filterInput, logoUrl, appDataSize, stars];
+keyboardInputs.forEach((input, index) => {
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const next = keyboardInputs[index + 1];
+      if (next) next.focus();
+      else if (!addAppBtn.disabled) addAppBtn.focus();
+    }
+  });
+});
+
+// ============================================================
+// AUTH STATE OBSERVER
+// ============================================================
+onAuthStateChanged(
+  auth,
+  (user) => {
+    authChecked = true;
+    if (user) {
+      currentUser = user;
+      console.log("Authenticated:", user.uid);
+    } else {
+      currentUser = null;
+      showToast("Authentication required. Please sign in to add an app.", "error", 6000);
+    }
+    updateSubmitButton();
+  },
+  (error) => {
+    console.error("Auth error:", error);
+    authChecked = true;
+    currentUser = null;
+    updateSubmitButton();
+    showToast("Authentication could not be verified. Please sign in again.", "error", 7000);
+  }
+);
+
+// ============================================================
+// INITIAL STATE
+// ============================================================
+addAppBtn.disabled = true;
+updateSubmitButton();
+console.log("Play Store Upload page initialized.");
+</script>
+
+</body>
+</html>
